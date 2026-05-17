@@ -58,6 +58,16 @@ export default async function ReviewDetailPage({ params }: ReviewDetailPageProps
           />
         </div>
 
+        <div>
+          <label className="mb-2 block text-sm font-medium">Admin Notes</label>
+          <textarea
+            name="adminNotes"
+            defaultValue={job.admin_notes || ''}
+            rows={4}
+            className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3"
+          />
+        </div>
+
         <div className="flex flex-wrap gap-4">
           <button
             type="submit"
@@ -74,18 +84,27 @@ export default async function ReviewDetailPage({ params }: ReviewDetailPageProps
             Approve & Publish
           </button>
         </form>
-
-        <form
-          action={async () => {
-            'use server';
-            await rejectPromptJob(jobId, 'Rejected by admin review');
-          }}
-        >
-          <button className="rounded-full bg-red-500 px-5 py-3 font-semibold text-white">
-            Reject Prompt
-          </button>
-        </form>
       </div>
+
+      <form action={rejectPromptJob} className="mt-8 rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
+        <input type="hidden" name="jobId" value={jobId} />
+
+        <label className="mb-2 block text-sm font-medium text-red-100">
+          Rejection Reason
+        </label>
+
+        <textarea
+          name="reason"
+          required
+          placeholder="Explain why this generated prompt is rejected"
+          rows={5}
+          className="w-full rounded-2xl border border-red-500/20 bg-slate-950 px-4 py-3 text-white"
+        />
+
+        <button className="mt-4 rounded-full bg-red-500 px-5 py-3 font-semibold text-white">
+          Reject Prompt
+        </button>
+      </form>
 
       {job.failure_modes && (
         <div className="mt-10 rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
