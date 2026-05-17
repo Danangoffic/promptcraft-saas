@@ -7,6 +7,17 @@ interface ReviewDetailPageProps {
   }>;
 }
 
+function formatAuditAction(action: string) {
+  const labelMap: Record<string, string> = {
+    edited: 'Edited',
+    published: 'Published',
+    rejected: 'Rejected',
+    approved: 'Approved'
+  };
+
+  return labelMap[action] || action.replaceAll('_', ' ');
+}
+
 export default async function ReviewDetailPage({ params }: ReviewDetailPageProps) {
   const { jobId } = await params;
 
@@ -17,6 +28,13 @@ export default async function ReviewDetailPage({ params }: ReviewDetailPageProps
     .select('*')
     .eq('id', jobId)
     .single();
+
+  const { data: auditEvents } = await supabase
+    .from('admin_review_events')
+    .select('id, action, notes, created_at, admin_user_id')
+    .eq('job_id', jobId)
+    .order('created_at', { ascending: false })
+    .limit(20);
 
   if (!job) {
     return <div className="p-10">Job not found.</div>;
@@ -114,6 +132,32 @@ export default async function ReviewDetailPage({ params }: ReviewDetailPageProps
           </pre>
         </div>
       )}
+
+      <section className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8">
+        <h2 className="text-2xl font-black">Activity Timeline</h2>
+        <p className="mt-2 text-sm text-slate-400">Latest admin review activity for this generated prompt.</p>
+
+        {auditEvents && auditEvents.length > 0 ? (
+          <ol className="mt-6 space-y-4">
+            {auditEvents.map((event) => (
+              <li key={event.id} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="font-semibold">{formatAuditAction(event.action)}</p>
+                  <time className="text-xs text-slate-400">
+                    {event.created_at ? new Date(event.created_at).toLocaleString() : '-'}
+                  </time>
+                </div>
+                <p className="mt-1 text-xs text-slate-500">Admin: {event.admin_user_id || '-'}</p>
+                {event.notes && <p className="mt-3 text-sm text-slate-300">{event.notes}</p>}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <div className="mt-6 rounded-2xl border border-white/10 bg-slate-950/60 p-6 text-sm text-slate-400">
+            No review activity yet.
+          </div>
+        )}
+      </section>
     </main>
   );
 }
