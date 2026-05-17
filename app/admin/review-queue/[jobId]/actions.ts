@@ -14,39 +14,76 @@ export async function approvePromptJob(jobId: string) {
 
   const { supabase, user } = await requireAdmin();
 
-  const { data: job } = await supabase
+  const { data: job, error: jobError } = await supabase
     .from('generated_prompt_jobs')
     .select('*')
     .eq('id', validated.jobId)
     .single();
 
-  if (!job) {
+  if (jobError || !job) {
     throw new Error('Job not found');
   }
 
-  const { data: publishedPrompt } = await supabase
+  if (job.published_prompt_id) {
+    revalidatePath('/admin/review-queue');
+    revalidatePath(`/admin/review-queue/${validated.jobId}`);
+    return;
+  }
+
+  if (job.status !== 'needs_review') {
+    throw new Error('Only jobs with needs_review status can be published');
+  }
+
+  const { data: lockedJob, error: lockError } = await supabase
+    .from('generated_prompt_jobs')
+    .update({
+      status: 'processing',
+      reviewed_by: user.id,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq('id', validated.jobId)
+    .eq('status', 'needs_review')
+    .is('published_prompt_id', null)
+    .select('*')
+    .single();
+
+  if (lockError || !lockedJob) {
+    throw new Error('This job is already being processed or has been published');
+  }
+
+  const { data: publishedPrompt, error: publishError } = await supabase
     .from('prompts')
     .insert({
-      title: job.title,
-      content: job.content,
-      access_level: job.access_level,
-      model_target: job.model_target,
-      category_id: job.category_id,
+      title: lockedJob.title,
+      content: lockedJob.content,
+      access_level: lockedJob.access_level,
+      model_target: lockedJob.model_target,
+      category_id: lockedJob.category_id,
       is_published: true,
-      excerpt: job.excerpt || null
+      excerpt: lockedJob.excerpt || null
     })
     .select('id')
     .single();
+
+  if (publishError || !publishedPrompt) {
+    await supabase
+      .from('generated_prompt_jobs')
+      .update({ status: 'needs_review' })
+      .eq('id', validated.jobId)
+      .eq('status', 'processing');
+
+    throw new Error('Failed to publish prompt');
+  }
 
   await supabase
     .from('generated_prompt_jobs')
     .update({
       status: 'published',
-      reviewed_by: user.id,
-      reviewed_at: new Date().toISOString(),
-      published_prompt_id: publishedPrompt?.id || null
+      published_prompt_id: publishedPrompt.id
     })
-    .eq('id', validated.jobId);
+    .eq('id', validated.jobId)
+    .eq('status', 'processing')
+    .is('published_prompt_id', null);
 
   await recordAdminReviewEvent({
     jobId: validated.jobId,
@@ -55,6 +92,7 @@ export async function approvePromptJob(jobId: string) {
   });
 
   revalidatePath('/admin/review-queue');
+  revalidatePath(`/admin/review-queue/${validated.jobId}`);
 }
 
 export async function rejectPromptJob(formData: FormData) {
