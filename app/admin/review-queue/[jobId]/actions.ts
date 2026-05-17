@@ -3,14 +3,21 @@
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
 import { recordAdminReviewEvent } from '@/lib/admin/review-audit';
+import {
+  approvePromptJobSchema,
+  rejectPromptJobSchema,
+  updatePromptJobSchema
+} from '@/lib/admin/review-validation';
 
 export async function approvePromptJob(jobId: string) {
+  const validated = approvePromptJobSchema.parse({ jobId });
+
   const { supabase, user } = await requireAdmin();
 
   const { data: job } = await supabase
     .from('generated_prompt_jobs')
     .select('*')
-    .eq('id', jobId)
+    .eq('id', validated.jobId)
     .single();
 
   if (!job) {
@@ -39,10 +46,10 @@ export async function approvePromptJob(jobId: string) {
       reviewed_at: new Date().toISOString(),
       published_prompt_id: publishedPrompt?.id || null
     })
-    .eq('id', jobId);
+    .eq('id', validated.jobId);
 
   await recordAdminReviewEvent({
-    jobId,
+    jobId: validated.jobId,
     adminUserId: user.id,
     action: 'published'
   });
@@ -50,49 +57,60 @@ export async function approvePromptJob(jobId: string) {
   revalidatePath('/admin/review-queue');
 }
 
-export async function rejectPromptJob(jobId: string, reason: string) {
+export async function rejectPromptJob(formData: FormData) {
+  const validated = rejectPromptJobSchema.parse({
+    jobId: String(formData.get('jobId') || ''),
+    reason: String(formData.get('reason') || '')
+  });
+
   const { supabase, user } = await requireAdmin();
 
   await supabase
     .from('generated_prompt_jobs')
     .update({
       status: 'rejected',
-      rejection_reason: reason,
+      rejection_reason: validated.reason,
       reviewed_by: user.id,
       reviewed_at: new Date().toISOString()
     })
-    .eq('id', jobId);
+    .eq('id', validated.jobId);
 
   await recordAdminReviewEvent({
-    jobId,
+    jobId: validated.jobId,
     adminUserId: user.id,
     action: 'rejected',
-    notes: reason
+    notes: validated.reason
   });
 
   revalidatePath('/admin/review-queue');
 }
 
 export async function updatePromptJob(jobId: string, formData: FormData) {
-  const { supabase, user } = await requireAdmin();
+  const validated = updatePromptJobSchema.parse({
+    jobId,
+    title: String(formData.get('title') || ''),
+    content: String(formData.get('content') || ''),
+    adminNotes: String(formData.get('adminNotes') || '')
+  });
 
-  const title = String(formData.get('title') || '');
-  const content = String(formData.get('content') || '');
+  const { supabase, user } = await requireAdmin();
 
   await supabase
     .from('generated_prompt_jobs')
     .update({
-      title,
-      content,
+      title: validated.title,
+      content: validated.content,
+      admin_notes: validated.adminNotes || null,
       updated_at: new Date().toISOString()
     })
-    .eq('id', jobId);
+    .eq('id', validated.jobId);
 
   await recordAdminReviewEvent({
-    jobId,
+    jobId: validated.jobId,
     adminUserId: user.id,
-    action: 'edited'
+    action: 'edited',
+    notes: validated.adminNotes
   });
 
-  revalidatePath(`/admin/review-queue/${jobId}`);
+  revalidatePath(`/admin/review-queue/${validated.jobId}`);
 }
