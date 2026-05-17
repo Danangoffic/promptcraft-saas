@@ -1,24 +1,46 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from 'next/navigation';
+import type { User } from '@supabase/supabase-js';
+import { createClient } from '@/lib/supabase/server';
 
-export async function requireAdmin() {
+export interface AdminProfile {
+  role: string;
+}
+
+export interface RequireAdminResult {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  user: User;
+  profile: AdminProfile;
+}
+
+export async function requireAdmin(): Promise<RequireAdminResult> {
   const supabase = await createClient();
 
   const {
-    data: { user }
+    data: { user },
+    error: authError
   } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (authError || !user) {
     redirect('/login');
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('role')
     .eq('id', user.id)
     .single();
 
-  if (!profile || profile.role !== 'admin') {
+  if (profileError) {
+    console.error('[requireAdmin] failed to fetch profile', profileError);
+    redirect('/unauthorized');
+  }
+
+  if (!profile) {
+    console.error('[requireAdmin] profile not found');
+    redirect('/unauthorized');
+  }
+
+  if (profile.role !== 'admin') {
     redirect('/unauthorized');
   }
 
