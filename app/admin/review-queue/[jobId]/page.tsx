@@ -1,0 +1,100 @@
+import { requireAdmin } from '@/lib/auth/require-admin';
+import { approvePromptJob, rejectPromptJob, updatePromptJob } from './actions';
+
+interface ReviewDetailPageProps {
+  params: Promise<{
+    jobId: string;
+  }>;
+}
+
+export default async function ReviewDetailPage({ params }: ReviewDetailPageProps) {
+  const { jobId } = await params;
+
+  const { supabase } = await requireAdmin();
+
+  const { data: job } = await supabase
+    .from('generated_prompt_jobs')
+    .select('*')
+    .eq('id', jobId)
+    .single();
+
+  if (!job) {
+    return <div className="p-10">Job not found.</div>;
+  }
+
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-12">
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <p className="text-sm uppercase tracking-[0.3em] text-cyan-300">Review Prompt</p>
+          <h1 className="mt-3 text-4xl font-black">{job.title}</h1>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm">
+          <p>Status: {job.status}</p>
+          <p>Evaluation: {job.evaluation_score ?? '-'}</p>
+          <p>Safety: {job.safety_score ?? '-'}</p>
+        </div>
+      </div>
+
+      <form action={updatePromptJob.bind(null, jobId)} className="mt-10 space-y-6 rounded-3xl border border-white/10 bg-white/5 p-8">
+        <div>
+          <label className="mb-2 block text-sm font-medium">Title</label>
+          <input
+            type="text"
+            name="title"
+            defaultValue={job.title}
+            className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium">Content</label>
+          <textarea
+            name="content"
+            defaultValue={job.content}
+            rows={18}
+            className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-4">
+          <button
+            type="submit"
+            className="rounded-full bg-white px-5 py-3 font-semibold text-slate-950"
+          >
+            Save Changes
+          </button>
+        </div>
+      </form>
+
+      <div className="mt-8 flex flex-wrap gap-4">
+        <form action={approvePromptJob.bind(null, jobId)}>
+          <button className="rounded-full bg-cyan-300 px-5 py-3 font-semibold text-slate-950">
+            Approve & Publish
+          </button>
+        </form>
+
+        <form
+          action={async () => {
+            'use server';
+            await rejectPromptJob(jobId, 'Rejected by admin review');
+          }}
+        >
+          <button className="rounded-full bg-red-500 px-5 py-3 font-semibold text-white">
+            Reject Prompt
+          </button>
+        </form>
+      </div>
+
+      {job.failure_modes && (
+        <div className="mt-10 rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
+          <h2 className="text-lg font-bold text-red-200">Failure Modes</h2>
+          <pre className="mt-4 overflow-auto whitespace-pre-wrap text-sm text-red-100">
+            {JSON.stringify(job.failure_modes, null, 2)}
+          </pre>
+        </div>
+      )}
+    </main>
+  );
+}
