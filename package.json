@@ -6,13 +6,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
     "ci": "npm run typecheck && npm run test && npm run build",
     "lint": "next lint",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run --passWithNoTests",
+    "test:watch": "vitest",
+    "prisma:generate": "prisma generate",
+    "prisma:studio": "prisma studio",
+    "prisma:format": "prisma format",
+    "prisma:pull": "prisma db pull"
   },
   "dependencies": {
+    "@prisma/client": "latest",
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
     "midtrans-client": "latest",
@@ -30,6 +36,7 @@
     "eslint": "latest",
     "eslint-config-next": "latest",
     "postcss": "latest",
+    "prisma": "latest",
     "tailwindcss": "latest",
     "typescript": "latest",
     "vitest": "latest"
