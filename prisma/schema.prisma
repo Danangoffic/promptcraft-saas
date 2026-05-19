@@ -1,0 +1,310 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ProfileRole {
+  user
+  admin
+}
+
+enum PlanInterval {
+  monthly
+  yearly
+  lifetime
+}
+
+enum SubscriptionStatus {
+  active
+  inactive
+  past_due
+  cancelled
+  expired
+}
+
+enum OrderStatus {
+  pending
+  paid
+  failed
+  expired
+  cancelled
+}
+
+enum PromptDifficulty {
+  beginner
+  intermediate
+  advanced
+}
+
+enum AccessLevel {
+  free
+  premium
+  enthusiast
+}
+
+enum GenerationFrequency {
+  daily
+  weekly
+}
+
+enum GeneratedPromptJobStatus {
+  pending
+  generating
+  generated
+  evaluating
+  needs_review
+  approved
+  rejected
+  published
+  failed
+}
+
+enum PromptRequestStatus {
+  pending
+  reviewed
+  completed
+  rejected
+}
+
+model Profile {
+  id        String      @id @db.Uuid
+  fullName  String?     @map("full_name")
+  avatarUrl String?     @map("avatar_url")
+  role      ProfileRole @default(user)
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("profiles")
+}
+
+model Plan {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String
+  slug          String         @unique
+  price         Int
+  interval      PlanInterval
+  description   String?
+  features      Json           @default("[]")
+  isActive      Boolean        @default(true) @map("is_active")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  subscriptions Subscription[]
+  orders        Order[]
+
+  @@map("plans")
+}
+
+model Subscription {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String             @unique @map("user_id") @db.Uuid
+  planId             String?            @map("plan_id") @db.Uuid
+  status             SubscriptionStatus
+  currentPeriodStart DateTime?          @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd   DateTime?          @map("current_period_end") @db.Timestamptz(6)
+  midtransOrderId    String?            @map("midtrans_order_id")
+  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+  plan               Plan?              @relation(fields: [planId], references: [id])
+
+  @@index([userId, status])
+  @@map("subscriptions")
+}
+
+model Order {
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String      @map("user_id") @db.Uuid
+  planId            String?     @map("plan_id") @db.Uuid
+  midtransOrderId   String      @unique @map("midtrans_order_id")
+  amount            Int
+  status            OrderStatus @default(pending)
+  paymentType       String?     @map("payment_type")
+  transactionStatus String?     @map("transaction_status")
+  fraudStatus       String?     @map("fraud_status")
+  rawNotification   Json?       @map("raw_notification")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  plan              Plan?       @relation(fields: [planId], references: [id])
+
+  @@map("orders")
+}
+
+model PromptCategory {
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String
+  slug                String               @unique
+  description         String?
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  prompts             Prompt[]
+  generationSchedules GenerationSchedule[]
+  generatedJobs       GeneratedPromptJob[]
+
+  @@map("prompt_categories")
+}
+
+model Prompt {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoryId       String?            @map("category_id") @db.Uuid
+  title            String
+  slug             String             @unique
+  excerpt          String?
+  content          String
+  negativePrompt   String?            @map("negative_prompt")
+  modelTarget      String?            @map("model_target")
+  useCase          String?            @map("use_case")
+  difficulty       PromptDifficulty?
+  accessLevel      AccessLevel        @default(premium) @map("access_level")
+  awarenessLesson  String?            @map("awareness_lesson")
+  breakdown        Json               @default("[]")
+  variables        Json               @default("[]")
+  testingChecklist Json               @default("[]") @map("testing_checklist")
+  failureModes     Json               @default("[]") @map("failure_modes")
+  isPublished      Boolean            @default(false) @map("is_published")
+  coverImageUrl    String?            @map("cover_image_url")
+  createdBy        String?            @map("created_by") @db.Uuid
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+  category         PromptCategory?    @relation(fields: [categoryId], references: [id])
+  variations       PromptVariation[]
+  bookmarks        Bookmark[]
+  generatedJobs    GeneratedPromptJob[]
+  evaluations      PromptEvaluation[]
+
+  @@index([accessLevel])
+  @@index([categoryId])
+  @@index([isPublished])
+  @@map("prompts")
+}
+
+model PromptVariation {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  promptId  String   @map("prompt_id") @db.Uuid
+  title     String
+  content   String
+  notes     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@map("prompt_variations")
+}
+
+model Bookmark {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  promptId  String   @map("prompt_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, promptId])
+  @@map("bookmarks")
+}
+
+model GenerationSchedule {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  accessLevel AccessLevel         @map("access_level")
+  categoryId  String?             @map("category_id") @db.Uuid
+  frequency   GenerationFrequency
+  topic       String
+  modelTarget String?             @map("model_target")
+  isActive    Boolean             @default(true) @map("is_active")
+  lastRunAt   DateTime?           @map("last_run_at") @db.Timestamptz(6)
+  nextRunAt   DateTime?           @map("next_run_at") @db.Timestamptz(6)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  category    PromptCategory?     @relation(fields: [categoryId], references: [id])
+  jobs        GeneratedPromptJob[]
+
+  @@index([nextRunAt])
+  @@map("generation_schedules")
+}
+
+model GeneratedPromptJob {
+  id                String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scheduleId        String?                  @map("schedule_id") @db.Uuid
+  accessLevel       AccessLevel              @map("access_level")
+  categoryId        String?                  @map("category_id") @db.Uuid
+  status            GeneratedPromptJobStatus @default(pending)
+  grokModel         String?                  @map("grok_model")
+  inputPrompt       String?                  @map("input_prompt")
+  rawOutput         Json?                    @map("raw_output")
+  errorMessage      String?                  @map("error_message")
+  generatedPromptId String?                  @map("generated_prompt_id") @db.Uuid
+  createdAt         DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
+  schedule          GenerationSchedule?      @relation(fields: [scheduleId], references: [id])
+  category          PromptCategory?          @relation(fields: [categoryId], references: [id])
+  generatedPrompt   Prompt?                  @relation(fields: [generatedPromptId], references: [id])
+  evaluations       PromptEvaluation[]
+  usageLogs         AiUsageLog[]
+
+  @@map("generated_prompt_jobs")
+}
+
+model PromptEvaluation {
+  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  promptId               String?             @map("prompt_id") @db.Uuid
+  jobId                  String?             @map("job_id") @db.Uuid
+  clarityScore           Int?                @map("clarity_score")
+  specificityScore       Int?                @map("specificity_score")
+  creativityScore        Int?                @map("creativity_score")
+  usabilityScore         Int?                @map("usability_score")
+  safetyScore            Int?                @map("safety_score")
+  awarenessScore         Int?                @map("awareness_score")
+  overallScore           Decimal?            @map("overall_score")
+  evaluationNotes        String?             @map("evaluation_notes")
+  improvementSuggestions String?             @map("improvement_suggestions")
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  prompt                 Prompt?             @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  job                    GeneratedPromptJob? @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@map("prompt_evaluations")
+}
+
+model AiUsageLog {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider         String              @default("xai")
+  model            String
+  jobId            String?             @map("job_id") @db.Uuid
+  promptTokens     Int?                @map("prompt_tokens")
+  completionTokens Int?                @map("completion_tokens")
+  totalTokens      Int?                @map("total_tokens")
+  estimatedCost    Decimal?            @map("estimated_cost")
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  job              GeneratedPromptJob? @relation(fields: [jobId], references: [id])
+
+  @@map("ai_usage_logs")
+}
+
+model PromptChallenge {
+  id               String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String
+  description      String
+  accessLevel      AccessLevel                 @map("access_level")
+  basePrompt       String?                     @map("base_prompt")
+  expectedLearning String?                     @map("expected_learning")
+  isPublished      Boolean                     @default(false) @map("is_published")
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  submissions      PromptChallengeSubmission[]
+
+  @@map("prompt_challenges")
+}
+
+model PromptChallengeSubmission {
+  id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  challengeId     String          @map("challenge_id") @db.Uuid
+  userId          String          @map("user_id") @db.Uuid
+  submittedPrompt String          @map("submitted_prompt")
+  aiFeedback      Json?           @map("ai_feedback")
+  score           Decimal?
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  challenge       PromptChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@map("prompt_challenge_submissions")
+}
