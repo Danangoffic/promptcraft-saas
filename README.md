@@ -13,6 +13,8 @@ Sudah tersedia:
 - Login/register email-password dengan Supabase Auth
 - Login/register Google OAuth dengan Supabase Auth
 - JWT bearer helper untuk API integration
+- CI GitHub Actions untuk typecheck dan build
+- CD GitHub Actions untuk deploy Vercel production
 - Pricing page
 - Dashboard prompt library
 - Prompt detail page
@@ -55,6 +57,93 @@ Service role key tidak boleh dimasukkan ke client/browser.
 ```bash
 npm install
 npm run dev
+```
+
+## CI/CD
+
+### CI workflow
+
+File:
+
+```txt
+.github/workflows/ci.yml
+```
+
+Trigger:
+
+```txt
+push ke main
+pull_request ke main
+manual workflow_dispatch
+```
+
+Job CI menjalankan:
+
+```bash
+npm install
+npm run typecheck
+npm run build
+```
+
+CI memakai placeholder untuk secret server-side supaya build tidak gagal hanya karena secret production belum tersedia.
+
+### Vercel deploy workflow
+
+File:
+
+```txt
+.github/workflows/deploy-vercel.yml
+```
+
+Trigger:
+
+```txt
+push ke main
+manual workflow_dispatch
+```
+
+GitHub Secrets yang harus diisi:
+
+```txt
+VERCEL_TOKEN
+VERCEL_ORG_ID
+VERCEL_PROJECT_ID
+```
+
+Cara mendapatkan Vercel values:
+
+```bash
+npm i -g vercel
+vercel login
+vercel link
+cat .vercel/project.json
+```
+
+Isi dari `.vercel/project.json`:
+
+```json
+{
+  "orgId": "...",
+  "projectId": "..."
+}
+```
+
+Masukkan `orgId` ke `VERCEL_ORG_ID` dan `projectId` ke `VERCEL_PROJECT_ID`.
+
+Tambahkan juga environment variables production di Vercel dashboard:
+
+```txt
+NEXT_PUBLIC_SUPABASE_URL
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SERVICE_ROLE_KEY
+XAI_API_KEY
+GROK_MODEL
+GROK_EVAL_MODEL
+MIDTRANS_SERVER_KEY
+MIDTRANS_CLIENT_KEY
+MIDTRANS_IS_PRODUCTION
+CRON_SECRET
+NEXT_PUBLIC_SITE_URL
 ```
 
 ## Authentication
