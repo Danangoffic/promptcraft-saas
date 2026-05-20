@@ -15,7 +15,7 @@ export function buildReviewQueueHref(filters: ReviewQueueFilters, page: number) 
   if (filters.fromDate) params.set('fromDate', filters.fromDate);
   if (filters.toDate) params.set('toDate', filters.toDate);
 
-  return `/admin/review-queue?${params.toString()}`;
+  return `/dashboard/prompts/review-queue?${params.toString()}`;
 }
 
 export function hasActiveReviewQueueFilters(filters: ReviewQueueFilters) {
