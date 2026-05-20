@@ -1,10 +1,19 @@
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSubscriptionStatus } from "@/lib/subscription";
 import PaymentStatus from "./PaymentStatus";
 
+/**
+ * /dashboard — Admin area landing page.
+ * Penjagaan dilakukan oleh requireAdmin(); non-admin akan di-redirect ke /unauthorized.
+ * Admin diarahkan langsung ke review queue.
+ */
 export default async function DashboardPage() {
+  await requireAdmin();
+  redirect("/dashboard/prompts/review-queue");
   const supabase = await createClient();
   const { isPremium } = await getSubscriptionStatus();
   const { data: prompts } = await supabase
