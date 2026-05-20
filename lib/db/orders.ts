@@ -46,5 +46,14 @@ export const orderRepository = {
       where: { midtransOrderId },
       include: { plan: true }
     });
+  },
+
+  findByUserId(userId: string, limit = 10) {
+    return prisma.order.findMany({
+      where: { userId },
+      include: { plan: true },
+      orderBy: { createdAt: "desc" },
+      take: limit
+    });
   }
 };
