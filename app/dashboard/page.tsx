@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getSubscriptionStatus } from "@/lib/subscription";
+import PaymentStatus from "./PaymentStatus";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -14,6 +16,9 @@ export default async function DashboardPage() {
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-16">
+      <Suspense fallback={null}>
+        <PaymentStatus />
+      </Suspense>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Dashboard</p>
