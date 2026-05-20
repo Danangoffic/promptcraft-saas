@@ -15,7 +15,11 @@
     "prisma:generate": "prisma generate",
     "prisma:studio": "prisma studio",
     "prisma:format": "prisma format",
-    "prisma:pull": "prisma db pull"
+    "prisma:pull": "prisma db pull",
+    "prisma:seed": "tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "latest",
@@ -38,6 +42,7 @@
     "postcss": "latest",
     "prisma": "latest",
     "tailwindcss": "latest",
+    "tsx": "latest",
     "typescript": "latest",
     "vitest": "latest"
   }
