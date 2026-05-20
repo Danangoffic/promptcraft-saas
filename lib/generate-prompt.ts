@@ -1,4 +1,5 @@
-import { grok, GROK_MODEL, GROK_EVAL_MODEL } from "@/lib/grok";
+import { GROK_MODEL, GROK_EVAL_MODEL } from "@/lib/grok";
+import { grokChatWithTracking } from "@/lib/grok-tracked";
 
 export type AccessLevel = "free" | "premium" | "enthusiast";
 
@@ -35,40 +36,47 @@ export async function generatePromptWithGrok(input: {
   accessLevel: AccessLevel;
   topic: string;
   modelTarget?: string | null;
+  jobId?: string | null;
 }) {
-  const completion = await grok.chat.completions.create({
-    model: GROK_MODEL,
-    temperature: 0.8,
-    messages: [
-      { role: "system", content: getSystemPrompt(input.accessLevel) },
-      {
-        role: "user",
-        content: JSON.stringify({
-          access_level: input.accessLevel,
-          topic: input.topic,
-          model_target: input.modelTarget || "General AI tools"
-        })
-      }
-    ]
-  });
+  const completion = await grokChatWithTracking(
+    {
+      model: GROK_MODEL,
+      temperature: 0.8,
+      messages: [
+        { role: "system", content: getSystemPrompt(input.accessLevel) },
+        {
+          role: "user",
+          content: JSON.stringify({
+            access_level: input.accessLevel,
+            topic: input.topic,
+            model_target: input.modelTarget || "General AI tools"
+          })
+        }
+      ]
+    },
+    { jobId: input.jobId }
+  );
 
   const content = completion.choices[0]?.message?.content;
   if (!content) throw new Error("Grok returned empty content");
   return JSON.parse(content) as GeneratedPromptAsset;
 }
 
-export async function evaluateGeneratedPrompt(asset: GeneratedPromptAsset) {
-  const completion = await grok.chat.completions.create({
-    model: GROK_EVAL_MODEL,
-    temperature: 0.2,
-    messages: [
-      {
-        role: "system",
-        content: "You are a strict prompt quality evaluator. Return valid JSON only with clarity_score, specificity_score, creativity_score, usability_score, safety_score, awareness_score, overall_score, evaluation_notes, and improvement_suggestions. Scores must be 1 to 10."
-      },
-      { role: "user", content: JSON.stringify(asset) }
-    ]
-  });
+export async function evaluateGeneratedPrompt(asset: GeneratedPromptAsset, jobId?: string | null) {
+  const completion = await grokChatWithTracking(
+    {
+      model: GROK_EVAL_MODEL,
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content: "You are a strict prompt quality evaluator. Return valid JSON only with clarity_score, specificity_score, creativity_score, usability_score, safety_score, awareness_score, overall_score, evaluation_notes, and improvement_suggestions. Scores must be 1 to 10."
+        },
+        { role: "user", content: JSON.stringify(asset) }
+      ]
+    },
+    { jobId }
+  );
 
   const content = completion.choices[0]?.message?.content;
   if (!content) throw new Error("Grok returned empty evaluation");
