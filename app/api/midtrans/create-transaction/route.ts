@@ -48,6 +48,8 @@ export async function POST(req: Request) {
     status: "pending"
   });
 
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+
   const snap = createSnapClient();
   const transaction = await snap.createTransaction({
     transaction_details: {
@@ -64,7 +66,12 @@ export async function POST(req: Request) {
         quantity: 1,
         name: plan.name
       }
-    ]
+    ],
+    callbacks: {
+      finish: `${baseUrl}/dashboard?payment=success`,
+      unfinish: `${baseUrl}/pricing?payment=pending`,
+      error: `${baseUrl}/pricing?payment=error`
+    }
   });
 
   if (contentType.includes("application/json")) {
