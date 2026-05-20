@@ -57,5 +57,36 @@ export const subscriptionRepository = {
         updatedAt: new Date()
       }
     });
+  },
+
+  cancelSubscription(userId: string) {
+    return prisma.subscription.update({
+      where: { userId },
+      data: {
+        status: "cancelled",
+        updatedAt: new Date()
+      }
+    });
+  },
+
+  /**
+   * Check if user still has access (active OR cancelled but period not ended yet)
+   */
+  async hasAccess(userId: string) {
+    const subscription = await prisma.subscription.findFirst({
+      where: {
+        userId,
+        OR: [
+          { status: "active" },
+          {
+            status: "cancelled",
+            currentPeriodEnd: { gt: new Date() }
+          }
+        ]
+      },
+      include: { plan: true }
+    });
+
+    return { hasAccess: Boolean(subscription), subscription };
   }
 };

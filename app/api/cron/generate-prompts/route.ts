@@ -45,7 +45,8 @@ export async function GET(req: Request) {
       const generated = await generatePromptWithGrok({
         accessLevel: schedule.access_level,
         topic: schedule.topic,
-        modelTarget: schedule.model_target
+        modelTarget: schedule.model_target,
+        jobId: job.id
       });
 
       const { data: prompt, error: promptError } = await supabase
@@ -82,7 +83,7 @@ export async function GET(req: Request) {
         });
       }
 
-      const evaluation = await evaluateGeneratedPrompt(generated);
+      const evaluation = await evaluateGeneratedPrompt(generated, job.id);
 
       await supabase.from("prompt_evaluations").insert({
         prompt_id: prompt.id,

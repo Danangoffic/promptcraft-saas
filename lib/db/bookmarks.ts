@@ -14,6 +14,7 @@ export const bookmarkRepository = {
             accessLevel: true,
             modelTarget: true,
             awarenessLesson: true,
+            coverImageUrl: true,
             category: { select: { name: true } },
           },
         },
