@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { reviewQueueFilterSchema } from '@/lib/dashboard/review-validation';
+import { reviewQueueFilterSchema } from '@/lib/admin/review-validation';
 import {
   REVIEW_QUEUE_PAGE_SIZE,
   buildReviewQueueHref,
   hasActiveReviewQueueFilters
-} from '@/lib/dashboard/review-query';
+} from '@/lib/admin/review-query';
 
 interface ReviewQueuePageProps {
   searchParams?: Record<string, string | string[] | undefined>;

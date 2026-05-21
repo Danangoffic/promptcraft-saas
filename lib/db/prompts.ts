@@ -1,4 +1,4 @@
-import { AccessLevel, Prisma } from "@prisma/client";
+import { AccessLevel, Prisma } from "../../generated/prisma/client/client";
 import { prisma } from "@/lib/prisma";
 
 export const promptInclude = {

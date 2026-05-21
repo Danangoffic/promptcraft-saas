@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { AccessLevel } from "@prisma/client";
+import type { AccessLevel } from "../../generated/prisma/client/client";
 
 export const challengeRepository = {
   findPublished(accessLevel?: AccessLevel) {

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { categoryRepository } from "@/lib/db/categories";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import CategoryForm from "../../new/CategoryForm";
 
 export default async function EditCategoryPage({ params }: { params: Promise<{ id: string }> }) {

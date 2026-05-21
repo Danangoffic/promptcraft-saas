@@ -96,7 +96,7 @@ export default async function ChallengeDetailPage({ params }: { params: Promise<
                   </pre>
                   {feedback && (
                     <div className="mt-3 space-y-2 text-sm">
-                      {feedback.feedback && (
+                      {typeof feedback.feedback === 'string' && feedback.feedback && (
                         <p className="text-slate-300">{String(feedback.feedback)}</p>
                       )}
                       {Array.isArray(feedback.strengths) && feedback.strengths.length > 0 && (

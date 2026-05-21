@@ -24,14 +24,15 @@ export default function PromptFailureModes({ failureModes }: PromptFailureModesP
             );
           }
           const obj = item as Record<string, unknown>;
+          const mitigation = obj.mitigation || obj.fix || obj.solution;
           return (
             <div key={i} className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3">
               <p className="text-sm font-bold text-red-200">
                 {String(obj.mode || obj.failure || obj.issue || `Failure mode ${i + 1}`)}
               </p>
-              {obj.mitigation && (
+              {mitigation != null && (
                 <p className="mt-1 text-xs text-slate-400">
-                  Mitigasi: {String(obj.mitigation || obj.fix || obj.solution)}
+                  Mitigasi: {String(mitigation)}
                 </p>
               )}
             </div>

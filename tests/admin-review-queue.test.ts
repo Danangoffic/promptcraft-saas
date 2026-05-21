@@ -89,7 +89,7 @@ describe('admin review query helpers', () => {
 
     const href = buildReviewQueueHref(filters, 2);
 
-    expect(href).toContain('/admin/review-queue?');
+    expect(href).toContain('/dashboard/review-queue?');
     expect(href).toContain('status=needs_review');
     expect(href).toContain('page=2');
     expect(href).toContain('q=prompt+pricing');

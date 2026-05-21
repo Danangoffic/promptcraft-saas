@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { AccessLevel, GenerationFrequency } from "@prisma/client";
+import type { AccessLevel, GenerationFrequency } from "../../generated/prisma/client/client";
 
 export const scheduleRepository = {
   findAll() {

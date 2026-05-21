@@ -2,12 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { recordAdminReviewEvent } from '@/lib/dashboard/review-audit';
+import { recordAdminReviewEvent } from '@/lib/admin/review-audit';
 import {
   approvePromptJobSchema,
   rejectPromptJobSchema,
   updatePromptJobSchema
-} from '@/lib/dashboard/review-validation';
+} from '@/lib/admin/review-validation';
 
 export async function approvePromptJob(jobId: string) {
   const validated = approvePromptJobSchema.parse({ jobId });

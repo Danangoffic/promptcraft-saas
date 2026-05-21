@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import Link from "next/link";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import PromptForm from "./PromptForm";
 
 export default async function NewPromptPage() {

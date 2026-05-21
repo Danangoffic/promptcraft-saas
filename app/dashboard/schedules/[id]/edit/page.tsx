@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { scheduleRepository } from "@/lib/db/schedules";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import ScheduleForm from "../../new/ScheduleForm";
 
 export default async function EditSchedulePage({ params }: { params: Promise<{ id: string }> }) {

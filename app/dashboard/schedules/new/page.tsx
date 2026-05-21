@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import Link from "next/link";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import ScheduleForm from "./ScheduleForm";
 
 export default async function NewSchedulePage() {

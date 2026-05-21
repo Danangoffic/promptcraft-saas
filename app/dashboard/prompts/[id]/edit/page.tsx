@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminPromptsRepository } from "@/lib/db/admin-prompts";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import PromptForm from "../../new/PromptForm";
 
 export default async function EditPromptPage({ params }: { params: Promise<{ id: string }> }) {

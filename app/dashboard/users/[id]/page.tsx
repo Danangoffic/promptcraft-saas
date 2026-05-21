@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminUsersRepository } from "@/lib/db/admin-users";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 import UserActions from "./UserActions";
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {

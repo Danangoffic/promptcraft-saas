@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { AccessLevel, PromptDifficulty, Prisma } from "@prisma/client";
+import type { AccessLevel, PromptDifficulty, Prisma } from "../../generated/prisma/client/client";
 
 const PAGE_SIZE = 20;
 

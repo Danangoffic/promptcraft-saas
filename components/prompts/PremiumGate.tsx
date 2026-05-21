@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { AccessLevel } from "@/lib/subscription";
+import type { AccessLevel } from "@/generated/prisma/client/client";
 
 interface PremiumGateProps {
   requiredLevel: AccessLevel;

@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { aiUsageRepository } from "@/lib/db/ai-usage";
-import AdminNav from "@/components/dashboard/AdminNav";
-import StatCard from "@/components/dashboard/StatCard";
+import AdminNav from "@/components/admin/AdminNav";
+import StatCard from "@/components/admin/StatCard";
 
 interface Props {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;

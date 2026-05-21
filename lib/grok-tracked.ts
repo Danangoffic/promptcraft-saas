@@ -1,4 +1,4 @@
-import { grok } from "@/lib/grok";
+import { getGrokClient } from "@/lib/grok";
 import { estimateCost } from "@/lib/grok-pricing";
 import { aiUsageRepository } from "@/lib/db/ai-usage";
 import type { ChatCompletionCreateParamsNonStreaming } from "openai/resources/chat/completions";
@@ -14,7 +14,7 @@ export async function grokChatWithTracking(
   params: ChatCompletionCreateParamsNonStreaming,
   context: TrackingContext = {}
 ) {
-  const completion = await grok.chat.completions.create(params);
+  const completion = await getGrokClient().chat.completions.create(params);
 
   // Extract usage from response
   const usage = completion.usage;

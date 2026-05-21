@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { categoryRepository } from "@/lib/db/categories";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 
 export default async function AdminCategoriesPage() {
   await requireAdmin();

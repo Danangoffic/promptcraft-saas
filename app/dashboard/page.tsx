@@ -2,8 +2,8 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminStatsRepository } from "@/lib/db/admin-stats";
 import { aiUsageRepository } from "@/lib/db/ai-usage";
-import AdminNav from "@/components/dashboard/AdminNav";
-import StatCard from "@/components/dashboard/StatCard";
+import AdminNav from "@/components/admin/AdminNav";
+import StatCard from "@/components/admin/StatCard";
 
 export default async function AdminDashboardPage() {
   await requireAdmin();

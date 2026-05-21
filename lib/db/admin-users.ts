@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { ProfileRole } from "@prisma/client";
+import type { ProfileRole } from "../../generated/prisma/client/client";
 
 export const adminUsersRepository = {
   async findAll(options: { search?: string; role?: ProfileRole; page?: number; limit?: number } = {}) {

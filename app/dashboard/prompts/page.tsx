@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { adminPromptsRepository } from "@/lib/db/admin-prompts";
 import { categoryRepository } from "@/lib/db/categories";
-import AdminNav from "@/components/dashboard/AdminNav";
+import AdminNav from "@/components/admin/AdminNav";
 
 interface Props {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
