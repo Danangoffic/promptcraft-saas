@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { reviewQueueFilterSchema } from '@/lib/admin/review-validation';
+import { reviewQueueFilterSchema } from '@/lib/dashboard/review-validation';
 import {
   REVIEW_QUEUE_PAGE_SIZE,
   buildReviewQueueHref,
   hasActiveReviewQueueFilters
-} from '@/lib/admin/review-query';
+} from '@/lib/dashboard/review-query';
 
 interface ReviewQueuePageProps {
   searchParams?: Record<string, string | string[] | undefined>;
@@ -163,7 +163,7 @@ export default async function ReviewQueuePage({ searchParams }: ReviewQueuePageP
           <button className="rounded-full bg-cyan-300 px-5 py-3 font-semibold text-slate-950">
             Apply Filters
           </button>
-          <Link href="/admin/review-queue" className="rounded-full border border-white/10 px-5 py-3 font-semibold">
+          <Link href="/dashboard/review-queue" className="rounded-full border border-white/10 px-5 py-3 font-semibold">
             Reset
           </Link>
         </div>
@@ -192,7 +192,7 @@ export default async function ReviewQueuePage({ searchParams }: ReviewQueuePageP
                 <td className="px-6 py-4">{job.status}</td>
                 <td className="px-6 py-4">{job.created_at ? new Date(job.created_at).toLocaleDateString() : '-'}</td>
                 <td className="px-6 py-4">
-                  <Link href={`/admin/review-queue/${job.id}`} className="rounded-full bg-cyan-300 px-4 py-2 text-xs font-semibold text-slate-950">
+                  <Link href={`/dashboard/review-queue/${job.id}`} className="rounded-full bg-cyan-300 px-4 py-2 text-xs font-semibold text-slate-950">
                     Review
                   </Link>
                 </td>
@@ -208,7 +208,7 @@ export default async function ReviewQueuePage({ searchParams }: ReviewQueuePageP
               {hasActiveFilters ? 'Try adjusting your filters.' : 'There are no jobs for this status yet.'}
             </p>
             {hasActiveFilters && (
-              <Link href="/admin/review-queue" className="mt-6 inline-flex rounded-full bg-white px-5 py-3 font-semibold text-slate-950">
+              <Link href="/dashboard/review-queue" className="mt-6 inline-flex rounded-full bg-white px-5 py-3 font-semibold text-slate-950">
                 Reset Filters
               </Link>
             )}

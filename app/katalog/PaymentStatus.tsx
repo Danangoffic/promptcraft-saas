@@ -15,7 +15,7 @@ export default function PaymentStatus() {
       const timer = setTimeout(() => {
         setVisible(false);
         // Remove query param from URL without reload
-        router.replace("/dashboard", { scroll: false });
+        router.replace("/katalog", { scroll: false });
       }, 6000);
       return () => clearTimeout(timer);
     }
@@ -55,7 +55,7 @@ export default function PaymentStatus() {
       <button
         onClick={() => {
           setVisible(false);
-          router.replace("/dashboard", { scroll: false });
+          router.replace("/katalog", { scroll: false });
         }}
         className="ml-3 font-semibold underline underline-offset-2 hover:no-underline"
       >

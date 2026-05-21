@@ -46,8 +46,8 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ s
 
       <div className="flex items-start justify-between gap-4">
         <div>
-          <Link href="/dashboard" className="text-sm text-slate-400 hover:text-slate-200">
-            ← Kembali ke Library
+          <Link href="/katalog" className="text-sm text-slate-400 hover:text-slate-200">
+            ← Kembali ke Katalog
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs uppercase text-cyan-200">

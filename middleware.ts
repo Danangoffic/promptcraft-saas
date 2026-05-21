@@ -6,5 +6,9 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/admin/:path*", "/account/:path*", "/login", "/register"]
+  // /dashboard/:path* → admin area (role=admin dijaga di masing-masing page via requireAdmin())
+  // /katalog/:path*   → prompt library & detail untuk user yang sudah login
+  // /account/:path*   → halaman profil user
+  // /login & /register → agar session cookie di-refresh saat auth flow
+  matcher: ["/dashboard/:path*", "/katalog/:path*", "/account/:path*", "/login", "/register"]
 };

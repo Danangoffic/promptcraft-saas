@@ -2,12 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/require-admin';
-import { recordAdminReviewEvent } from '@/lib/admin/review-audit';
+import { recordAdminReviewEvent } from '@/lib/dashboard/review-audit';
 import {
   approvePromptJobSchema,
   rejectPromptJobSchema,
   updatePromptJobSchema
-} from '@/lib/admin/review-validation';
+} from '@/lib/dashboard/review-validation';
 
 export async function approvePromptJob(jobId: string) {
   const validated = approvePromptJobSchema.parse({ jobId });
@@ -25,8 +25,8 @@ export async function approvePromptJob(jobId: string) {
   }
 
   if (job.published_prompt_id) {
-    revalidatePath('/admin/review-queue');
-    revalidatePath(`/admin/review-queue/${validated.jobId}`);
+    revalidatePath('/dashboard/review-queue');
+    revalidatePath(`/dashboard/review-queue/${validated.jobId}`);
     return;
   }
 
@@ -91,8 +91,8 @@ export async function approvePromptJob(jobId: string) {
     action: 'published'
   });
 
-  revalidatePath('/admin/review-queue');
-  revalidatePath(`/admin/review-queue/${validated.jobId}`);
+  revalidatePath('/dashboard/review-queue');
+  revalidatePath(`/dashboard/review-queue/${validated.jobId}`);
 }
 
 export async function rejectPromptJob(formData: FormData) {
@@ -120,7 +120,7 @@ export async function rejectPromptJob(formData: FormData) {
     notes: validated.reason
   });
 
-  revalidatePath('/admin/review-queue');
+  revalidatePath('/dashboard/review-queue');
 }
 
 export async function updatePromptJob(jobId: string, formData: FormData) {
@@ -150,5 +150,5 @@ export async function updatePromptJob(jobId: string, formData: FormData) {
     notes: validated.adminNotes
   });
 
-  revalidatePath(`/admin/review-queue/${validated.jobId}`);
+  revalidatePath(`/dashboard/review-queue/${validated.jobId}`);
 }
