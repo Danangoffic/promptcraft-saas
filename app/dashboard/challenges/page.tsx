@@ -1,72 +1,65 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/require-admin";
 import { challengeRepository } from "@/lib/db/challenges";
 
-export default async function ChallengesPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+export default async function AdminChallengesPage() {
+  await requireAdmin();
 
-  const challenges = await challengeRepository.findPublished();
-
-  const levelConfig: Record<string, { label: string; color: string }> = {
-    free: { label: "Free", color: "bg-green-500/20 text-green-300" },
-    premium: { label: "Premium", color: "bg-cyan-500/20 text-cyan-300" },
-    enthusiast: { label: "Enthusiast", color: "bg-purple-500/20 text-purple-300" },
-  };
+  const challenges = await challengeRepository.findAll();
 
   return (
     <main className="mx-auto max-w-6xl px-6 py-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Challenges</p>
-          <h1 className="mt-3 text-4xl font-black">Prompt Challenges</h1>
-          <p className="mt-2 text-slate-300">
-            Latih skill prompt engineering-mu dengan tantangan interaktif. Submit prompt, dapatkan evaluasi AI.
-          </p>
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Admin</p>
+          <h1 className="mt-3 text-3xl font-black">Manage Challenges</h1>
         </div>
         <Link
-          href="/dashboard"
-          className="rounded-full border border-white/20 bg-white/5 px-4 py-2 font-bold text-slate-200 hover:bg-white/10"
+          href="/dashboard/challenges/new"
+          className="rounded-full bg-cyan-300 px-5 py-2.5 font-bold text-slate-950"
         >
-          ← Library
+          + Challenge Baru
         </Link>
       </div>
 
-      {challenges.length === 0 ? (
-        <div className="mt-16 text-center">
-          <p className="text-5xl">🏆</p>
-          <h2 className="mt-4 text-xl font-bold">Belum ada challenge</h2>
-          <p className="mt-2 text-sm text-slate-400">Challenge baru akan segera hadir!</p>
-        </div>
-      ) : (
-        <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {challenges.map((challenge) => {
-            const level = levelConfig[challenge.accessLevel] || levelConfig.free;
-            return (
-              <Link
-                key={challenge.id}
-                href={`/dashboard/challenges/${challenge.id}`}
-                className="rounded-3xl border border-white/10 bg-white/5 p-6 hover:bg-white/10"
-              >
-                <div className="mb-4 flex items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${level.color}`}>
-                    {level.label}
+      <div className="mt-8 space-y-3">
+        {challenges.length === 0 ? (
+          <p className="text-slate-400">Belum ada challenge. Buat yang pertama!</p>
+        ) : (
+          challenges.map((challenge) => (
+            <div
+              key={challenge.id}
+              className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 p-5"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-bold">{challenge.title}</h3>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      challenge.isPublished
+                        ? "bg-green-500/20 text-green-300"
+                        : "bg-yellow-500/20 text-yellow-300"
+                    }`}
+                  >
+                    {challenge.isPublished ? "Published" : "Draft"}
+                  </span>
+                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-slate-300">
+                    {challenge.accessLevel}
                   </span>
                 </div>
-                <h2 className="text-xl font-bold">{challenge.title}</h2>
-                <p className="mt-3 text-sm text-slate-300 line-clamp-3">{challenge.description}</p>
-                {challenge.expectedLearning && (
-                  <p className="mt-4 text-xs text-slate-400">
-                    Akan dipelajari: {challenge.expectedLearning}
-                  </p>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      )}
+                <p className="mt-1 text-sm text-slate-400">
+                  {challenge._count.submissions} submissions
+                </p>
+              </div>
+              <form action={`/dashboard/challenges/${challenge.id}/toggle`} method="POST">
+                <button className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">
+                  {challenge.isPublished ? "Unpublish" : "Publish"}
+                </button>
+              </form>
+            </div>
+          ))
+        )}
+      </div>
     </main>
   );
 }

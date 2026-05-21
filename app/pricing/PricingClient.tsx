@@ -69,11 +69,11 @@ export default function PricingClient({ plans, isLoggedIn }: PricingClientProps)
       window.snap.pay(token, {
         onSuccess(result) {
           console.log("Payment success:", result);
-          router.push("/dashboard?payment=success");
+          router.push("/katalog?payment=success");
         },
         onPending(result) {
           console.log("Payment pending:", result);
-          router.push("/dashboard?payment=pending");
+          router.push("/katalog?payment=pending");
         },
         onError(result) {
           console.error("Payment error:", result);
@@ -126,7 +126,7 @@ export default function PricingClient({ plans, isLoggedIn }: PricingClientProps)
             </ul>
             {plan.price === 0 ? (
               <button
-                onClick={() => router.push("/dashboard")}
+                onClick={() => router.push("/katalog")}
                 className="mt-6 inline-flex rounded-full bg-white px-4 py-2 font-bold text-slate-950"
               >
                 Mulai Gratis

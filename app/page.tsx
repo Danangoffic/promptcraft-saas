@@ -20,7 +20,7 @@ export default function HomePage() {
             PromptCraft membantu kreator belajar, mengevaluasi, dan memakai prompt berkualitas untuk image generation, social media, AI video, dan workflow konten.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/prompts" className="rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950">Jelajahi Prompt</Link>
+            <Link href="/katalog" className="rounded-full bg-cyan-300 px-5 py-3 font-bold text-slate-950">Jelajahi Prompt</Link>
             <Link href="/pricing" className="rounded-full border border-white/20 px-5 py-3 font-bold text-white">Lihat Paket</Link>
           </div>
         </div>
