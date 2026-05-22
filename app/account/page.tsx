@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { subscriptionRepository } from "@/lib/db/subscriptions";
 import ProfileSection from "./ProfileSection";
 import PasswordResetSection from "./PasswordResetSection";
+import OrderHistory from "./OrderHistory";
 import ManageSubscription from "./ManageSubscription";
 
 export default async function AccountPage() {
@@ -139,6 +140,8 @@ export default async function AccountPage() {
               status={subscription.status}
               interval={plan.interval}
               currentPeriodEnd={subscription.currentPeriodEnd?.toISOString() || null}
+              daysRemaining={daysRemaining}
+              currentPlanId={subscription.planId}
             />
           </>
         ) : (
@@ -161,6 +164,11 @@ export default async function AccountPage() {
             </div>
           </>
         )}
+      </div>
+
+      {/* Order History */}
+      <div className="mt-8">
+        <OrderHistory userId={user.id} />
       </div>
     </main>
   );

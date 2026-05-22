@@ -1,15 +1,13 @@
 import Link from "next/link";
-
-const features = [
-  "Prompt library untuk Free, Premium, dan Enthusiast",
-  "Grok-powered draft generation untuk prompt harian atau mingguan",
-  "Prompt awareness, breakdown, variasi, dan evaluation score",
-  "Midtrans-ready billing flow untuk subscription"
-];
+import DemoSection from "@/components/landing/DemoSection";
+import ComparisonTable from "@/components/landing/ComparisonTable";
+import TestimonialSection from "@/components/landing/TestimonialSection";
+import FAQSection from "@/components/landing/FAQSection";
 
 export default function HomePage() {
   return (
     <main className="mx-auto max-w-6xl px-6 py-20">
+      {/* Hero */}
       <section className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Prompt Engineering SaaS</p>
@@ -33,10 +31,27 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <section className="mt-20 grid gap-4 md:grid-cols-2">
-        {features.map((feature) => (
-          <div key={feature} className="rounded-2xl border border-white/10 bg-white/5 p-5 text-slate-200">{feature}</div>
-        ))}
+
+      {/* Demo */}
+      <DemoSection />
+
+      {/* Comparison */}
+      <ComparisonTable />
+
+      {/* Testimonial */}
+      <TestimonialSection />
+
+      {/* FAQ */}
+      <FAQSection />
+
+      {/* CTA */}
+      <section className="mt-20 rounded-3xl border border-white/10 bg-white/5 p-12 text-center">
+        <h2 className="text-3xl font-black">Siap memulai?</h2>
+        <p className="mt-3 text-slate-300">Mulai dengan Free plan, upgrade kapan saja sesuai kebutuhan.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Link href="/katalog" className="rounded-full bg-cyan-300 px-6 py-3 font-bold text-slate-950">Jelajahi Sekarang</Link>
+          <Link href="/pricing" className="rounded-full border border-white/20 px-6 py-3 font-bold text-white">Lihat Semua Paket</Link>
+        </div>
       </section>
     </main>
   );
