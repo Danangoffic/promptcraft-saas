@@ -10,6 +10,7 @@ import PromptBreakdown from "@/components/prompt/PromptBreakdown";
 import PromptVariables from "@/components/prompt/PromptVariables";
 import PromptChecklist from "@/components/prompt/PromptChecklist";
 import PromptFailureModes from "@/components/prompt/PromptFailureModes";
+import PromptContent from "@/components/prompt/PromptContent";
 
 export default async function PromptDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -63,13 +64,17 @@ export default async function PromptDetailPage({ params }: { params: Promise<{ s
 
       <section className="mt-8 rounded-3xl border border-white/10 bg-white/5 p-6">
         <h2 className="text-xl font-bold">Prompt</h2>
-        <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-slate-950 p-5 text-sm leading-7 text-slate-200">{prompt.content}</pre>
+        <div className="mt-4">
+          <PromptContent content={prompt.content} />
+        </div>
       </section>
 
       {prompt.negativePrompt && (
         <section className="mt-6 rounded-3xl border border-white/10 bg-white/5 p-6">
           <h2 className="text-xl font-bold">Negative Prompt</h2>
-          <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-slate-950 p-5 text-sm leading-7 text-slate-200">{prompt.negativePrompt}</pre>
+          <div className="mt-4">
+            <PromptContent content={prompt.negativePrompt} />
+          </div>
         </section>
       )}
 
