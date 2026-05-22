@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "DATABASE_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft DIRECT_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft next dev",
     "build": "next build",
     "start": "next start",
     "postinstall": "prisma generate",
