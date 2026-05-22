@@ -307,3 +307,19 @@ model PromptChallengeSubmission {
 
   @@map("prompt_challenge_submissions")
 }
+
+model PromptRequest {
+  id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  title       String
+  description String
+  useCase     String?             @map("use_case")
+  status      PromptRequestStatus @default(pending)
+  adminNotes  String?             @map("admin_notes")
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@index([status])
+  @@map("prompt_requests")
+}

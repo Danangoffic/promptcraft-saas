@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { updateProfile } from "./actions";
+import { useState, useTransition, useRef } from "react";
+import { updateProfile, uploadAvatar } from "./actions";
 
 interface ProfileSectionProps {
   email: string;
@@ -23,6 +23,8 @@ export default function ProfileSection({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [currentAvatar, setCurrentAvatar] = useState(avatarUrl);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const initials = (fullName || email)
     .split(" ")
@@ -53,6 +55,29 @@ export default function ProfileSection({
     });
   }
 
+  function handleAvatarClick() {
+    fileInputRef.current?.click();
+  }
+
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError(null);
+    startTransition(async () => {
+      const formData = new FormData();
+      formData.append("avatar", file);
+      const result = await uploadAvatar(formData);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        setCurrentAvatar(result.avatarUrl || currentAvatar);
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 3000);
+      }
+    });
+  }
+
   return (
     <div className="rounded-3xl border border-white/10 bg-white/5 p-8">
       <p className="text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">
@@ -61,17 +86,36 @@ export default function ProfileSection({
 
       <div className="mt-6 flex items-start gap-5">
         {/* Avatar */}
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={fullName || "Avatar"}
-            className="h-16 w-16 rounded-full object-cover ring-2 ring-white/20"
-          />
-        ) : (
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-300/20 text-xl font-bold text-cyan-300 ring-2 ring-white/20">
-            {initials}
+        <button
+          type="button"
+          onClick={handleAvatarClick}
+          disabled={isPending}
+          className="relative group"
+        >
+          {currentAvatar ? (
+            <img
+              src={currentAvatar}
+              alt={fullName || "Avatar"}
+              className="h-16 w-16 rounded-full object-cover ring-2 ring-white/20 group-hover:opacity-75 transition-opacity"
+            />
+          ) : (
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-300/20 text-xl font-bold text-cyan-300 ring-2 ring-white/20 group-hover:bg-cyan-300/30 transition-colors">
+              {initials}
+            </div>
+          )}
+          <div className="absolute inset-0 rounded-full flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+            <span className="text-xs text-white font-bold">Edit</span>
           </div>
-        )}
+        </button>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleAvatarChange}
+          className="hidden"
+          disabled={isPending}
+        />
 
         <div className="flex-1">
           {/* Nama - editable */}
