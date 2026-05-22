@@ -7,11 +7,6 @@ datasource db {
   provider = "postgresql"
 }
 
-enum ProfileRole {
-  user
-  admin
-}
-
 enum PlanInterval {
   monthly
   yearly
@@ -70,15 +65,17 @@ enum PromptRequestStatus {
   rejected
 }
 
-model Profile {
-  id        String      @id @db.Uuid
-  fullName  String?     @map("full_name")
-  avatarUrl String?     @map("avatar_url")
-  role      ProfileRole @default(user)
-  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+model User {
+  id        BigInt   @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  fullName  String?  @map("full_name")
+  avatarUrl String?  @map("avatar_url")
+  role      String   @default("user")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
 
-  @@map("profiles")
+  @@map("users")
 }
 
 model Plan {
@@ -100,7 +97,7 @@ model Plan {
 
 model Subscription {
   id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId             String             @unique @map("user_id") @db.Uuid
+  userId             BigInt             @unique @map("user_id")
   planId             String?            @map("plan_id") @db.Uuid
   status             SubscriptionStatus
   currentPeriodStart DateTime?          @map("current_period_start") @db.Timestamptz(6)
@@ -116,7 +113,7 @@ model Subscription {
 
 model Order {
   id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId            String      @map("user_id") @db.Uuid
+  userId            BigInt      @map("user_id")
   planId            String?     @map("plan_id") @db.Uuid
   midtransOrderId   String      @unique @map("midtrans_order_id")
   amount            Int
@@ -194,7 +191,7 @@ model PromptVariation {
 
 model Bookmark {
   id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
+  userId    BigInt   @map("user_id")
   promptId  String   @map("prompt_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
@@ -298,7 +295,7 @@ model PromptChallenge {
 model PromptChallengeSubmission {
   id              String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   challengeId     String          @map("challenge_id") @db.Uuid
-  userId          String          @map("user_id") @db.Uuid
+  userId          BigInt          @map("user_id")
   submittedPrompt String          @map("submitted_prompt")
   aiFeedback      Json?           @map("ai_feedback")
   score           Decimal?
@@ -310,7 +307,7 @@ model PromptChallengeSubmission {
 
 model PromptRequest {
   id          String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId      String              @map("user_id") @db.Uuid
+  userId      BigInt              @map("user_id")
   title       String
   description String
   useCase     String?             @map("use_case")

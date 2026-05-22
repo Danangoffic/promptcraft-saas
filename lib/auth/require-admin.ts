@@ -1,52 +1,16 @@
-import { redirect } from 'next/navigation';
-import type { User } from '@supabase/supabase-js';
-import { createClient } from '@/lib/supabase/server';
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export interface AdminProfile {
-  role: string;
-}
+export async function requireAdmin() {
+  const session = await getSession();
+  if (!session) return null;
 
-export interface RequireAdminResult {
-  supabase: Awaited<ReturnType<typeof createClient>>;
-  user: User;
-  profile: AdminProfile;
-}
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { id: true, email: true, fullName: true, role: true, createdAt: true },
+  });
 
-export async function requireAdmin(): Promise<RequireAdminResult> {
-  const supabase = await createClient();
+  if (!user || user.role !== "admin") return null;
 
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    redirect('/login');
-  }
-
-  const { data: profile, error: profileError } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
-
-  if (profileError) {
-    console.error('[requireAdmin] failed to fetch profile', profileError);
-    redirect('/unauthorized');
-  }
-
-  if (!profile) {
-    console.error('[requireAdmin] profile not found');
-    redirect('/unauthorized');
-  }
-
-  if (profile.role !== 'admin') {
-    redirect('/unauthorized');
-  }
-
-  return {
-    supabase,
-    user,
-    profile
-  };
+  return { user, prisma };
 }

@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 export const bookmarkRepository = {
-  findByUserId(userId: string, limit = 50) {
+  findByUserId(userId: bigint, limit = 50) {
     return prisma.bookmark.findMany({
       where: { userId },
       include: {
@@ -24,41 +24,25 @@ export const bookmarkRepository = {
     });
   },
 
-  isBookmarked(userId: string, promptId: string) {
+  isBookmarked(userId: bigint, promptId: string) {
     return prisma.bookmark
-      .findUnique({
-        where: { userId_promptId: { userId, promptId } },
-      })
+      .findUnique({ where: { userId_promptId: { userId, promptId } } })
       .then(Boolean);
   },
 
-  async toggle(userId: string, promptId: string) {
+  async toggle(userId: bigint, promptId: string) {
     const existing = await prisma.bookmark.findUnique({
       where: { userId_promptId: { userId, promptId } },
     });
-
     if (existing) {
-      await prisma.bookmark.delete({
-        where: { id: existing.id },
-      });
+      await prisma.bookmark.delete({ where: { id: existing.id } });
       return { bookmarked: false };
     }
-
-    await prisma.bookmark.create({
-      data: { userId, promptId },
-    });
+    await prisma.bookmark.create({ data: { userId, promptId } });
     return { bookmarked: true };
   },
 
-  countByUserId(userId: string) {
-    return prisma.bookmark.count({
-      where: { userId },
-    });
-  },
-
-  delete(userId: string, promptId: string) {
-    return prisma.bookmark.delete({
-      where: { userId_promptId: { userId, promptId } },
-    });
+  countByUserId(userId: bigint) {
+    return prisma.bookmark.count({ where: { userId } });
   },
 };

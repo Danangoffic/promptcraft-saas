@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 import { bookmarkRepository } from "@/lib/db/bookmarks";
 import { subscriptionRepository } from "@/lib/db/subscriptions";
 import BookmarkButton from "@/components/BookmarkButton";
@@ -9,13 +9,12 @@ import PromptCoverImage from "@/components/PromptCoverImage";
 const FREE_BOOKMARK_LIMIT = 5;
 
 export default async function BookmarksPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const session = await getSession();
+  if (!session) redirect("/login");
 
   const [bookmarks, hasSubscription] = await Promise.all([
-    bookmarkRepository.findByUserId(user.id),
-    subscriptionRepository.hasActiveSubscription(user.id),
+    bookmarkRepository.findByUserId(session.userId),
+    subscriptionRepository.hasActiveSubscription(session.userId),
   ]);
 
   const bookmarkCount = bookmarks.length;

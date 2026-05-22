@@ -1,52 +1,41 @@
 import { prisma } from "@/lib/prisma";
-import type { ProfileRole } from "../../generated/prisma/client/client";
 
-export const adminUsersRepository = {
-  async findAll(options: { search?: string; role?: ProfileRole; page?: number; limit?: number } = {}) {
+export const adminUserRepository = {
+  async findAll(options: { search?: string; role?: string; page?: number; limit?: number } = {}) {
     const { search, role, page = 1, limit = 20 } = options;
-    const skip = (page - 1) * limit;
-
-    const where: Record<string, unknown> = {};
-    if (role) where.role = role;
-    if (search) {
-      where.OR = [
-        { fullName: { contains: search, mode: "insensitive" } },
-        { id: search.length === 36 ? search : undefined },
-      ];
-    }
+    const where = {
+      ...(search && { OR: [{ email: { contains: search, mode: "insensitive" as const } }, { fullName: { contains: search, mode: "insensitive" as const } }] }),
+      ...(role && { role }),
+    };
 
     const [users, total] = await Promise.all([
-      prisma.profile.findMany({
+      prisma.user.findMany({
         where,
         orderBy: { createdAt: "desc" },
-        skip,
+        skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.profile.count({ where }),
+      prisma.user.count({ where }),
     ]);
 
-    return { users, total, totalPages: Math.ceil(total / limit) };
+    return { users, total };
   },
 
-  async findById(id: string) {
-    const profile = await prisma.profile.findUnique({ where: { id } });
-    if (!profile) return null;
+  async findById(id: bigint) {
+    const user = await prisma.user.findUnique({ where: { id } });
+    if (!user) return null;
 
     const [subscription, orderCount, bookmarkCount] = await Promise.all([
-      prisma.subscription.findFirst({
-        where: { userId: id },
-        include: { plan: true },
-        orderBy: { createdAt: "desc" },
-      }),
+      prisma.subscription.findFirst({ where: { userId: id }, include: { plan: true } }),
       prisma.order.count({ where: { userId: id } }),
       prisma.bookmark.count({ where: { userId: id } }),
     ]);
 
-    return { profile, subscription, orderCount, bookmarkCount };
+    return { user, subscription, orderCount, bookmarkCount };
   },
 
-  updateRole(id: string, role: ProfileRole) {
-    return prisma.profile.update({
+  updateRole(id: bigint, role: string) {
+    return prisma.user.update({
       where: { id },
       data: { role, updatedAt: new Date() },
     });

@@ -1,18 +1,10 @@
 import { NextResponse } from "next/server";
-import { getUserFromBearerToken } from "@/lib/auth/jwt";
+import { getSession } from "@/lib/auth";
 
-export async function GET(request: Request) {
-  const { user } = await getUserFromBearerToken(request);
-
-  if (!user) {
+export async function GET() {
+  const session = await getSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-  return NextResponse.json({
-    user: {
-      id: user.id,
-      email: user.email,
-      role: user.role
-    }
-  });
+  return NextResponse.json({ user: { id: session.userId.toString(), email: session.email, role: session.role } });
 }

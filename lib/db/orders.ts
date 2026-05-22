@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 export const orderRepository = {
   createPending(input: {
-    userId: string;
+    userId: bigint;
     planId: string;
     midtransOrderId: string;
     amount: number;
@@ -48,7 +48,7 @@ export const orderRepository = {
     });
   },
 
-  findByUserId(userId: string, limit = 10) {
+  findByUserId(userId: bigint, limit = 10) {
     return prisma.order.findMany({
       where: { userId },
       include: { plan: true },

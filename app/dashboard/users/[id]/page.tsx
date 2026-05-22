@@ -1,19 +1,20 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { adminUsersRepository } from "@/lib/db/admin-users";
+import { adminUserRepository } from "@/lib/db/admin-users";
 import AdminNav from "@/components/admin/AdminNav";
 import UserActions from "./UserActions";
 
 export default async function AdminUserDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { user: adminUser } = await requireAdmin();
+  const admin = await requireAdmin();
+  if (!admin) notFound();
   const { id } = await params;
 
-  const data = await adminUsersRepository.findById(id);
+  const data = await adminUserRepository.findById(BigInt(id));
   if (!data) notFound();
 
-  const { profile, subscription, orderCount, bookmarkCount } = data;
-  const isSelf = adminUser.id === id;
+  const { user: targetUser, subscription, orderCount, bookmarkCount } = data;
+  const isSelf = admin.user.id === targetUser.id;
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
@@ -24,24 +25,24 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
 
       {/* Profile header */}
       <div className="mt-6 flex items-start gap-5">
-        {profile.avatarUrl ? (
-          <img src={profile.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover ring-2 ring-white/20" />
+        {targetUser.avatarUrl ? (
+          <img src={targetUser.avatarUrl} alt="" className="h-16 w-16 rounded-full object-cover ring-2 ring-white/20" />
         ) : (
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-300/20 text-xl font-bold text-cyan-300 ring-2 ring-white/20">
-            {(profile.fullName || "?")[0].toUpperCase()}
+            {(targetUser.fullName || "?")[0].toUpperCase()}
           </div>
         )}
         <div>
-          <h1 className="text-3xl font-black">{profile.fullName || "No Name"}</h1>
-          <p className="mt-1 font-mono text-sm text-slate-400">{profile.id}</p>
+          <h1 className="text-3xl font-black">{targetUser.fullName || "No Name"}</h1>
+          <p className="mt-1 font-mono text-sm text-slate-400">{targetUser.id}</p>
           <div className="mt-2 flex items-center gap-2">
             <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              profile.role === "admin" ? "bg-purple-500/20 text-purple-300" : "bg-slate-500/20 text-slate-300"
+              targetUser.role === "admin" ? "bg-purple-500/20 text-purple-300" : "bg-slate-500/20 text-slate-300"
             }`}>
-              {profile.role}
+              {targetUser.role}
             </span>
             <span className="text-xs text-slate-500">
-              Joined {profile.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
+              Joined {targetUser.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
             </span>
           </div>
         </div>
@@ -71,7 +72,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
       {/* Actions */}
       <div className="mt-8 rounded-3xl border border-white/10 bg-white/5 p-6">
         <h2 className="text-lg font-bold">Actions</h2>
-        <UserActions userId={id} currentRole={profile.role} isSelf={isSelf} />
+        <UserActions userId={id} currentRole={targetUser.role} isSelf={isSelf} />
       </div>
     </main>
   );

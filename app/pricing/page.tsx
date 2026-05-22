@@ -1,38 +1,34 @@
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { subscriptionRepository } from "@/lib/db/subscriptions";
 import PricingClient from "./PricingClient";
 
 export default async function PricingPage() {
-  const supabase = await createClient();
+  const session = await getSession();
 
-  const { data: plans } = await supabase
-    .from("plans")
-    .select("id,name,slug,price,interval,description,features")
-    .eq("is_active", true)
-    .order("price", { ascending: true });
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const plans = await prisma.plan.findMany({
+    where: { isActive: true },
+    orderBy: { price: "asc" },
+  });
 
   let currentPlanId: string | null = null;
-  if (user) {
-    const subscription = await subscriptionRepository.findActiveByUserId(user.id);
+  if (session) {
+    const subscription = await subscriptionRepository.findActiveByUserId(session.userId);
     currentPlanId = subscription?.planId || null;
   }
 
   return (
     <PricingClient
-      plans={(plans || []) as {
-        id: string;
-        name: string;
-        slug: string;
-        price: number;
-        interval: string;
-        description: string | null;
-        features: string[];
-      }[]}
-      isLoggedIn={Boolean(user)}
+      plans={plans.map(p => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        price: p.price,
+        interval: p.interval,
+        description: p.description,
+        features: Array.isArray(p.features) ? p.features as string[] : [],
+      }))}
+      isLoggedIn={Boolean(session)}
       currentPlanId={currentPlanId}
     />
   );

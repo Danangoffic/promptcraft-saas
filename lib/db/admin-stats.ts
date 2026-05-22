@@ -16,7 +16,7 @@ export const adminStatsRepository = {
       pendingReviews,
       totalChallengeSubmissions,
     ] = await Promise.all([
-      prisma.profile.count(),
+      prisma.user.count(),
       prisma.subscription.count({ where: { status: "active" } }),
       prisma.prompt.count({ where: { isPublished: true } }),
       prisma.prompt.count({ where: { isPublished: true, createdAt: { gte: startOfMonth } } }),

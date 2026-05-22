@@ -2,7 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 import SearchBar from "@/components/SearchBar";
 
 export const metadata: Metadata = {
@@ -16,18 +16,7 @@ const midtransScriptUrl =
     : "https://app.sandbox.midtrans.com/snap/snap.js";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  let role: string | null = null;
-  if (user) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    role = profile?.role ?? "user";
-  }
+  const session = await getSession();
 
   return (
     <html lang="id">
@@ -40,10 +29,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
             <div className="flex gap-4 text-sm text-slate-300 whitespace-nowrap">
               <Link href="/pricing">Pricing</Link>
-              {!user && <Link href="/register">Register</Link>}
-              {!user && <Link href="/login">Login</Link>}
-              {user && role === "admin" && <Link href="/dashboard">Dashboard</Link>}
-              {user && role !== "admin" && <Link href="/account">Account</Link>}
+              {!session && <Link href="/register">Register</Link>}
+              {!session && <Link href="/login">Login</Link>}
+              {session && session.role === "admin" && <Link href="/dashboard">Dashboard</Link>}
+              {session && session.role !== "admin" && <Link href="/account">Account</Link>}
             </div>
           </nav>
         </header>

@@ -100,19 +100,18 @@ async function main() {
   }
   console.log(`   ✅ ${schedules.length} generation schedules seeded\n`);
 
-  // ─── 4. Seed Admin User Profile ──────────────────────────────────────
-  const adminUserId = process.env.ADMIN_USER_ID;
-  if (adminUserId) {
-    console.log("👤 Seeding admin profile...");
-    await prisma.profile.upsert({
-      where: { id: adminUserId },
-      create: { id: adminUserId, fullName: "Admin PromptCraft", role: "admin" },
-      update: { role: "admin" },
-    });
-    console.log(`   ✅ Admin profile created/updated (ID: ${adminUserId})\n`);
-  } else {
-    console.log("⚠️  ADMIN_USER_ID not set — skipping admin profile\n");
-  }
+  // ─── 4. Seed Admin User ──────────────────────────────────────────────
+  console.log("👤 Seeding admin user...");
+  const bcrypt = await import("bcryptjs");
+  const adminEmail = "darifrahmanda@gmail.com";
+  const adminPassword = await bcrypt.hash("kabeldata95", 10);
+
+  await prisma.user.upsert({
+    where: { email: adminEmail },
+    create: { email: adminEmail, password: adminPassword, fullName: "Admin PromptCraft", role: "admin" },
+    update: { role: "admin", password: adminPassword },
+  });
+  console.log(`   ✅ Admin user created (${adminEmail})\n`);
 
   // ─── 5. Seed Sample Prompts (10 per category, 3 tiers) ───────────────
   console.log("📝 Seeding sample prompts...");
@@ -891,7 +890,7 @@ async function main() {
     plans: await prisma.plan.count(),
     schedules: await prisma.generationSchedule.count(),
     prompts: await prisma.prompt.count({ where: { isPublished: true } }),
-    admins: await prisma.profile.count({ where: { role: "admin" } }),
+    admins: await prisma.user.count({ where: { role: "admin" } }),
   };
 
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");

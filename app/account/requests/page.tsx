@@ -1,14 +1,13 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 import { promptRequestRepository } from "@/lib/db/prompt-requests";
 import RequestForm from "./RequestForm";
 
 export default async function RequestsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const session = await getSession();
+  if (!session) redirect("/login");
 
-  const requests = await promptRequestRepository.findByUserId(user.id);
+  const requests = await promptRequestRepository.findByUserId(session.userId);
 
   const statusBadgeColor = (status: string) => {
     switch (status) {

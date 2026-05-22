@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { adminUsersRepository } from "@/lib/db/admin-users";
+import { adminUserRepository } from "@/lib/db/admin-users";
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
@@ -14,6 +14,6 @@ export async function GET(request: NextRequest) {
   const role = searchParams.get("role") as "user" | "admin" | undefined;
   const page = parseInt(searchParams.get("page") || "1", 10);
 
-  const result = await adminUsersRepository.findAll({ search, role: role || undefined, page });
+  const result = await adminUserRepository.findAll({ search, role: role || undefined, page });
   return NextResponse.json(result);
 }

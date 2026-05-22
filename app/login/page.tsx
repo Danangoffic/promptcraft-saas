@@ -1,116 +1,88 @@
-import Link from "next/link";
-import { login } from "@/app/auth/actions";
+"use client";
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams?: Promise<{ error?: string; message?: string }>;
-}) {
-  const params = await searchParams;
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.error || "Login gagal");
+        return;
+      }
+
+      router.push("/account");
+      router.refresh();
+    } catch {
+      setError("Terjadi kesalahan");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <main className="relative flex min-h-[calc(100vh-73px)] items-center justify-center px-6 py-16">
-      {/* Background glow */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[500px] w-[500px] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-[120px]" />
-      </div>
+    <main className="flex min-h-[80vh] items-center justify-center px-6">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8">
+        <h1 className="text-3xl font-black">Login</h1>
+        <p className="mt-2 text-sm text-slate-300">Masuk ke akun PromptCraft</p>
 
-      <div className="relative w-full max-w-md">
-        {/* Brand */}
-        <div className="mb-8 text-center">
-          <Link href="/" className="text-2xl font-black tracking-tight">
-            Prompt<span className="text-cyan-300">Craft</span>
-          </Link>
-          <h1 className="mt-3 text-3xl font-black">Selamat kembali</h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Masuk ke akun kamu untuk melanjutkan
-          </p>
-        </div>
-
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 shadow-2xl backdrop-blur-sm">
-          {/* Alerts */}
-          {params?.error && (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/20 bg-red-500/10 px-4 py-3">
-              <span className="mt-0.5 text-red-400">✕</span>
-              <p className="text-sm text-red-200">
-                Email, password, atau OAuth tidak valid.
-              </p>
-            </div>
-          )}
-          {params?.message && (
-            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-cyan-500/20 bg-cyan-500/10 px-4 py-3">
-              <span className="mt-0.5 text-cyan-400">✓</span>
-              <p className="text-sm text-cyan-200">
-                Silakan cek email untuk konfirmasi akun.
-              </p>
-            </div>
-          )}
-
-          {/* Google OAuth */}
-          <a
-            href="/auth/google?next=/dashboard"
-            className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-          >
-            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-              <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615Z" fill="#4285F4"/>
-              <path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18Z" fill="#34A853"/>
-              <path d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332Z" fill="#FBBC05"/>
-              <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58Z" fill="#EA4335"/>
-            </svg>
-            Lanjutkan dengan Google
-          </a>
-
-          <div className="my-6 flex items-center gap-4">
-            <span className="h-px flex-1 bg-white/10" />
-            <span className="text-xs font-medium uppercase tracking-widest text-slate-500">atau</span>
-            <span className="h-px flex-1 bg-white/10" />
+        {error && (
+          <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+            {error}
           </div>
+        )}
 
-          {/* Email form */}
-          <form className="space-y-5" action={login}>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-300" htmlFor="email">
-                Email
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder="kamu@email.com"
-                className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-600 outline-none transition focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/20"
-              />
-            </div>
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-300" htmlFor="password">
-                  Password
-                </label>
-              </div>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                minLength={6}
-                required
-                placeholder="••••••••"
-                className="w-full rounded-2xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-600 outline-none transition focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/20"
-              />
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-2xl bg-cyan-300 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-200 active:scale-[0.98]"
-            >
-              Masuk
-            </button>
-          </form>
-        </div>
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div>
+            <label className="block text-sm font-bold text-slate-200">Email</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="mt-2 w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-white outline-none focus:border-cyan-300"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-slate-200">Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="mt-2 w-full rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-white outline-none focus:border-cyan-300"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-full bg-cyan-300 py-3 font-bold text-slate-950 disabled:opacity-50"
+          >
+            {loading ? "Memproses..." : "Login"}
+          </button>
+        </form>
 
         <p className="mt-6 text-center text-sm text-slate-400">
           Belum punya akun?{" "}
-          <Link href="/register" className="font-semibold text-cyan-300 hover:text-cyan-200">
-            Daftar gratis
-          </Link>
+          <Link href="/register" className="text-cyan-300 hover:underline">Register</Link>
         </p>
       </div>
     </main>

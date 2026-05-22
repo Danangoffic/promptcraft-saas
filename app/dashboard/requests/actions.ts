@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { promptRequestRepository } from "@/lib/db/prompt-requests";
 import type { PromptRequestStatus } from "@/generated/prisma/client/client";
 
@@ -10,22 +11,11 @@ export async function updateRequestStatus(
   status: PromptRequestStatus,
   adminNotes: string
 ) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await getSession();
+  if (!session) return { error: "Unauthorized" };
 
-  if (!user) {
-    return { error: "Unauthorized" };
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role !== "admin") {
-    return { error: "Forbidden" };
-  }
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
+  if (!user || user.role !== "admin") return { error: "Forbidden" };
 
   try {
     await promptRequestRepository.updateStatus(id, status, adminNotes);
@@ -33,6 +23,6 @@ export async function updateRequestStatus(
     return { success: true };
   } catch (error) {
     console.error("Failed to update request status:", error);
-    return { error: "Gagal memperbarui status. Silakan coba lagi." };
+    return { error: "Gagal memperbarui status." };
   }
 }

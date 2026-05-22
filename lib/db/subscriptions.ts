@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 export const subscriptionRepository = {
-  async hasActiveSubscription(userId: string) {
+  async hasActiveSubscription(userId: bigint) {
     const subscription = await prisma.subscription.findFirst({
       where: {
         userId,
@@ -13,11 +13,10 @@ export const subscriptionRepository = {
       },
       include: { plan: true }
     });
-
     return Boolean(subscription);
   },
 
-  findActiveByUserId(userId: string) {
+  findActiveByUserId(userId: bigint) {
     return prisma.subscription.findFirst({
       where: {
         userId,
@@ -32,7 +31,7 @@ export const subscriptionRepository = {
   },
 
   upsertActive(input: {
-    userId: string;
+    userId: bigint;
     planId: string;
     midtransOrderId: string;
     currentPeriodStart: Date;
@@ -59,34 +58,24 @@ export const subscriptionRepository = {
     });
   },
 
-  cancelSubscription(userId: string) {
+  cancelSubscription(userId: bigint) {
     return prisma.subscription.update({
       where: { userId },
-      data: {
-        status: "cancelled",
-        updatedAt: new Date()
-      }
+      data: { status: "cancelled", updatedAt: new Date() }
     });
   },
 
-  /**
-   * Check if user still has access (active OR cancelled but period not ended yet)
-   */
-  async hasAccess(userId: string) {
+  async hasAccess(userId: bigint) {
     const subscription = await prisma.subscription.findFirst({
       where: {
         userId,
         OR: [
           { status: "active" },
-          {
-            status: "cancelled",
-            currentPeriodEnd: { gt: new Date() }
-          }
+          { status: "cancelled", currentPeriodEnd: { gt: new Date() } }
         ]
       },
       include: { plan: true }
     });
-
     return { hasAccess: Boolean(subscription), subscription };
   }
 };

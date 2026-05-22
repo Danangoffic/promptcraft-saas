@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { subscriptionRepository } from "@/lib/db/subscriptions";
 import ProfileSection from "./ProfileSection";
 import PasswordResetSection from "./PasswordResetSection";
@@ -8,18 +9,13 @@ import OrderHistory from "./OrderHistory";
 import ManageSubscription from "./ManageSubscription";
 
 export default async function AccountPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, avatar_url, role, created_at")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  // Get subscription with access check (supports cancelled-but-still-in-period)
-  const { hasAccess, subscription } = await subscriptionRepository.hasAccess(user.id);
+  const { hasAccess, subscription } = await subscriptionRepository.hasAccess(session.userId);
 
   const plan = subscription?.plan;
   const isActive = subscription?.status === "active";
@@ -47,7 +43,7 @@ export default async function AccountPage() {
     }
   };
 
-  const memberSince = new Date(profile?.created_at || user.created_at || Date.now()).toLocaleDateString("id-ID", {
+  const memberSince = new Date(user.createdAt).toLocaleDateString("id-ID", {
     day: "numeric", month: "long", year: "numeric",
   });
 
@@ -59,17 +55,17 @@ export default async function AccountPage() {
       {/* Profile Section */}
       <div className="mt-10">
         <ProfileSection
-          email={user.email || ""}
-          fullName={profile?.full_name || null}
-          avatarUrl={profile?.avatar_url || null}
-          role={profile?.role || "user"}
-          createdAt={profile?.created_at || user.created_at || new Date().toISOString()}
+          email={user.email}
+          fullName={user.fullName}
+          avatarUrl={user.avatarUrl}
+          role={user.role}
+          createdAt={user.createdAt.toISOString()}
         />
       </div>
 
       {/* Password Reset Section */}
       <div className="mt-8">
-        <PasswordResetSection email={user.email || ""} />
+        <PasswordResetSection email={user.email} />
       </div>
 
       {/* Subscription Section */}
@@ -141,7 +137,7 @@ export default async function AccountPage() {
               interval={plan.interval}
               currentPeriodEnd={subscription.currentPeriodEnd?.toISOString() || null}
               daysRemaining={daysRemaining}
-              currentPlanId={subscription.planId}
+              currentPlanId={subscription.planId || null}
             />
           </>
         ) : (
@@ -168,7 +164,7 @@ export default async function AccountPage() {
 
       {/* Order History */}
       <div className="mt-8">
-        <OrderHistory userId={user.id} />
+        <OrderHistory userId={session.userId} />
       </div>
     </main>
   );

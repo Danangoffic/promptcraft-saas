@@ -1,33 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 import { bookmarkRepository } from "@/lib/db/bookmarks";
 
 export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ promptId: string }> }
 ) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { promptId } = await params;
-  try {
-    await bookmarkRepository.delete(user.id, promptId);
-    return NextResponse.json({ success: true, bookmarked: false });
-  } catch {
-    return NextResponse.json({ error: "Bookmark tidak ditemukan" }, { status: 404 });
-  }
+  const result = await bookmarkRepository.toggle(session.userId, promptId);
+  return NextResponse.json(result);
 }
 
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ promptId: string }> }
 ) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { promptId } = await params;
-  const bookmarked = await bookmarkRepository.isBookmarked(user.id, promptId);
+  const bookmarked = await bookmarkRepository.isBookmarked(session.userId, promptId);
   return NextResponse.json({ bookmarked });
 }

@@ -1,38 +1,27 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { z } from "zod";
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { hashPassword, createToken, setSessionCookie } from "@/lib/auth";
 
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6)
-});
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+  const { email, password, fullName } = body;
 
-export async function POST(request: Request) {
-  const parsed = schema.safeParse(await request.json());
-
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
+  if (!email || !password) {
+    return NextResponse.json({ error: "Email dan password wajib diisi" }, { status: 400 });
   }
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false
-      }
-    }
-  );
-
-  const { data, error } = await supabase.auth.signUp(parsed.data);
-
-  if (error) {
-    return NextResponse.json({ error: "Registration failed" }, { status: 400 });
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    return NextResponse.json({ error: "Email sudah terdaftar" }, { status: 409 });
   }
 
-  return NextResponse.json({
-    user: data.user ? { id: data.user.id, email: data.user.email } : null,
-    message: "Registration created. Check email to confirm account before login."
+  const hashed = await hashPassword(password);
+  const user = await prisma.user.create({
+    data: { email, password: hashed, fullName: fullName || null },
   });
+
+  const token = await createToken({ userId: user.id, email: user.email, role: user.role });
+  await setSessionCookie(token);
+
+  return NextResponse.json({ user: { id: user.id.toString(), email: user.email, role: user.role } }, { status: 201 });
 }

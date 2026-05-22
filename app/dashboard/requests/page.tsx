@@ -1,22 +1,15 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { promptRequestRepository } from "@/lib/db/prompt-requests";
 import RequestRow from "./RequestRow";
 
 export default async function AdminRequestsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const session = await getSession();
+  if (!session) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  if (profile?.role !== "admin") {
-    redirect("/account");
-  }
+  const user = await prisma.user.findUnique({ where: { id: session.userId } });
+  if (!user || user.role !== "admin") redirect("/account");
 
   const requests = await promptRequestRepository.findAll();
 

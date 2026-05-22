@@ -25,14 +25,14 @@ export const challengeRepository = {
     });
   },
 
-  getUserSubmissions(challengeId: string, userId: string) {
+  getUserSubmissions(challengeId: string, userId: bigint) {
     return prisma.promptChallengeSubmission.findMany({
       where: { challengeId, userId },
       orderBy: { createdAt: "desc" },
     });
   },
 
-  countUserSubmissions(challengeId: string, userId: string) {
+  countUserSubmissions(challengeId: string, userId: bigint) {
     return prisma.promptChallengeSubmission.count({
       where: { challengeId, userId },
     });
@@ -40,7 +40,7 @@ export const challengeRepository = {
 
   createSubmission(input: {
     challengeId: string;
-    userId: string;
+    userId: bigint;
     submittedPrompt: string;
     aiFeedback?: unknown;
     score?: number;

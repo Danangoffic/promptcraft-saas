@@ -1,7 +1,7 @@
 import { orderRepository } from "@/lib/db/orders";
 
 interface OrderHistoryProps {
-  userId: string;
+  userId: bigint;
 }
 
 export default async function OrderHistory({ userId }: OrderHistoryProps) {

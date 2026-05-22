@@ -1,19 +1,18 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
 import { challengeRepository } from "@/lib/db/challenges";
 import ChallengeSubmitForm from "./ChallengeSubmitForm";
 
 export default async function ChallengeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const session = await getSession();
+  if (!session) redirect("/login");
 
   const challenge = await challengeRepository.findById(id);
   if (!challenge || !challenge.isPublished) notFound();
 
-  const userSubmissions = await challengeRepository.getUserSubmissions(id, user.id);
+  const userSubmissions = await challengeRepository.getUserSubmissions(id, session.userId);
   const submissionsLeft = Math.max(0, 3 - userSubmissions.length);
 
   const levelConfig: Record<string, { label: string; color: string }> = {

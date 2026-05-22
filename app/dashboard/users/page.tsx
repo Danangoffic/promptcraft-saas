@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { adminUsersRepository } from "@/lib/db/admin-users";
+import { adminUserRepository } from "@/lib/db/admin-users";
 import AdminNav from "@/components/admin/AdminNav";
 
 interface Props {
@@ -15,7 +15,8 @@ export default async function AdminUsersPage({ searchParams }: Props) {
   const role = typeof params.role === "string" ? (params.role as "user" | "admin") : undefined;
   const page = Math.max(1, parseInt(typeof params.page === "string" ? params.page : "1", 10));
 
-  const { users, total, totalPages } = await adminUsersRepository.findAll({ search, role, page });
+  const { users, total } = await adminUserRepository.findAll({ search, role, page });
+  const totalPages = Math.ceil(total / 20);
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-12">
@@ -82,7 +83,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                     <span className="font-bold">{u.fullName || "—"}</span>
                   </div>
                 </td>
-                <td className="px-6 py-4 font-mono text-xs text-slate-400">{u.id.slice(0, 8)}...</td>
+                <td className="px-6 py-4 font-mono text-xs text-slate-400">{u.id.toString()}</td>
                 <td className="px-6 py-4">
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                     u.role === "admin" ? "bg-purple-500/20 text-purple-300" : "bg-slate-500/20 text-slate-300"
