@@ -23,11 +23,11 @@ export const categoryRepository = {
     });
   },
 
-  create(input: { name: string; slug: string; description?: string }) {
+  create(input: { name: string; slug: string; description?: string; imageUrl?: string | null }) {
     return prisma.promptCategory.create({ data: input });
   },
 
-  update(id: string, input: { name?: string; slug?: string; description?: string }) {
+  update(id: string, input: { name?: string; slug?: string; description?: string; imageUrl?: string | null }) {
     return prisma.promptCategory.update({
       where: { id },
       data: { ...input, updatedAt: new Date() },

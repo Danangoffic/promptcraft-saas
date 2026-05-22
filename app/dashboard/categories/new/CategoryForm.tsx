@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface CategoryFormProps {
-  initialData?: { id: string; name: string; slug: string; description: string | null };
+  initialData?: { id: string; name: string; slug: string; description: string | null; imageUrl?: string | null };
 }
 
 function slugify(text: string) {
@@ -15,8 +15,17 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
   const router = useRouter();
   const [name, setName] = useState(initialData?.name || "");
   const [description, setDescription] = useState(initialData?.description || "");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(initialData?.imageUrl || null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -24,6 +33,15 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
     setError(null);
 
     const slug = initialData?.slug || slugify(name);
+    let imageUrl = initialData?.imageUrl || null;
+
+    // Convert image to base64 for local storage
+    if (imageFile) {
+      const buffer = await imageFile.arrayBuffer();
+      const base64 = Buffer.from(buffer).toString("base64");
+      imageUrl = `data:${imageFile.type};base64,${base64}`;
+    }
+
     const url = initialData ? `/api/admin/categories/${initialData.id}` : "/api/admin/categories";
     const method = initialData ? "PUT" : "POST";
 
@@ -31,7 +49,7 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, slug, description: description || null }),
+        body: JSON.stringify({ name, slug, description: description || null, imageUrl }),
       });
 
       if (!res.ok) {
@@ -61,6 +79,21 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
         {name && !initialData && (
           <p className="mt-1 text-xs text-slate-500">Slug: {slugify(name)}</p>
         )}
+      </div>
+
+      <div>
+        <label className="text-sm font-bold text-slate-300">Image</label>
+        <div className="mt-1 flex items-center gap-4">
+          {imagePreview && (
+            <img src={imagePreview} alt="Preview" className="h-16 w-16 rounded-xl object-cover border border-white/10" />
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            className="text-sm text-slate-300 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:font-bold file:text-slate-200 hover:file:bg-white/20"
+          />
+        </div>
       </div>
 
       <div>
