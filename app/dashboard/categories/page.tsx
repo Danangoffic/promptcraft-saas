@@ -19,7 +19,7 @@ export default async function AdminCategoriesPage() {
         </div>
         <Link
           href="/dashboard/categories/new"
-          className="rounded-full bg-cyan-300 px-5 py-2.5 font-bold text-slate-950"
+          className="rounded-full bg-cyan-300 px-5 py-2.5 font-bold text-black"
         >
           + Category Baru
         </Link>
