@@ -83,10 +83,7 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
 
       <div>
         <label className="text-sm font-bold text-slate-300">Image</label>
-        <div className="mt-1 flex items-center gap-4">
-          {imagePreview && (
-            <img src={imagePreview} alt="Preview" className="h-16 w-16 rounded-xl object-cover border border-white/10" />
-          )}
+        <div className="mt-2">
           <input
             type="file"
             accept="image/*"
@@ -94,6 +91,23 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
             className="text-sm text-slate-300 file:mr-3 file:rounded-full file:border-0 file:bg-white/10 file:px-4 file:py-2 file:text-sm file:font-bold file:text-slate-200 hover:file:bg-white/20"
           />
         </div>
+        {imagePreview && (
+          <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-3">
+            <p className="mb-2 text-xs font-semibold text-slate-400">Preview</p>
+            <img
+              src={imagePreview}
+              alt="Preview"
+              className="max-h-48 w-full rounded-xl object-cover"
+            />
+            <button
+              type="button"
+              onClick={() => { setImageFile(null); setImagePreview(null); }}
+              className="mt-2 text-xs text-red-400 hover:text-red-300"
+            >
+              Hapus gambar
+            </button>
+          </div>
+        )}
       </div>
 
       <div>
