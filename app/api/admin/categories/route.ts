@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { categoryRepository } from "@/lib/db/categories";
 
 async function requireAdminApi() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-  if (profile?.role !== "admin") return null;
-  return user;
+  const session = await getSession();
+  if (!session) return null;
+  const user = await prisma.user.findUnique({ where: { id: session.userId }, select: { role: true } });
+  if (user?.role !== "admin") return null;
+  return session;
 }
 
 export async function GET() {

@@ -7,39 +7,24 @@ interface CategoryFormProps {
   initialData?: { id: string; name: string; slug: string; description: string | null };
 }
 
+function slugify(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").trim();
+}
+
 export default function CategoryForm({ initialData }: CategoryFormProps) {
   const router = useRouter();
   const [name, setName] = useState(initialData?.name || "");
-  const [slug, setSlug] = useState(initialData?.slug || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [slugManual, setSlugManual] = useState(!!initialData);
-
-  function generateSlug(text: string) {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-")
-      .trim();
-  }
-
-  function handleNameChange(value: string) {
-    setName(value);
-    if (!slugManual) {
-      setSlug(generateSlug(value));
-    }
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const url = initialData
-      ? `/api/dashboard/categories/${initialData.id}`
-      : "/api/dashboard/categories";
+    const slug = initialData?.slug || slugify(name);
+    const url = initialData ? `/api/admin/categories/${initialData.id}` : "/api/admin/categories";
     const method = initialData ? "PUT" : "POST";
 
     try {
@@ -69,22 +54,13 @@ export default function CategoryForm({ initialData }: CategoryFormProps) {
         <label className="text-sm font-bold text-slate-300">Name *</label>
         <input
           value={name}
-          onChange={(e) => handleNameChange(e.target.value)}
+          onChange={(e) => setName(e.target.value)}
           required
           className="mt-1 w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-white outline-none focus:border-cyan-300"
         />
-      </div>
-
-      <div>
-        <label className="text-sm font-bold text-slate-300">Slug *</label>
-        <input
-          value={slug}
-          onChange={(e) => { setSlug(e.target.value); setSlugManual(true); }}
-          required
-          pattern="^[a-z0-9-]+$"
-          className="mt-1 w-full rounded-xl border border-white/20 bg-white/5 px-4 py-3 font-mono text-sm text-white outline-none focus:border-cyan-300"
-        />
-        <p className="mt-1 text-xs text-slate-500">Huruf kecil, angka, dan dash saja</p>
+        {name && !initialData && (
+          <p className="mt-1 text-xs text-slate-500">Slug: {slugify(name)}</p>
+        )}
       </div>
 
       <div>
