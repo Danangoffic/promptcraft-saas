@@ -20,6 +20,50 @@ export const promptRepository = {
     });
   },
 
+  async findWithFilters({
+    q,
+    categorySlug,
+    accessLevel,
+    difficulty,
+    page = 1,
+    pageSize = 12,
+  }: {
+    q?: string;
+    categorySlug?: string;
+    accessLevel?: string;
+    difficulty?: string;
+    page?: number;
+    pageSize?: number;
+  }) {
+    const where: Prisma.PromptWhereInput = {
+      isPublished: true,
+      ...(q && {
+        OR: [
+          { title: { contains: q, mode: "insensitive" } },
+          { excerpt: { contains: q, mode: "insensitive" } },
+        ],
+      }),
+      ...(categorySlug && { category: { slug: categorySlug } }),
+      ...(accessLevel && { accessLevel: accessLevel as AccessLevel }),
+      ...(difficulty && {
+        difficulty: difficulty as Prisma.EnumPromptDifficultyNullableFilter["equals"],
+      }),
+    };
+
+    const [prompts, total] = await Promise.all([
+      prisma.prompt.findMany({
+        where,
+        include: { category: true },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      prisma.prompt.count({ where }),
+    ]);
+
+    return { prompts, total };
+  },
+
   findBySlug(slug: string) {
     return prisma.prompt.findFirst({
       where: { slug, isPublished: true },
