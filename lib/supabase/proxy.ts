@@ -24,7 +24,7 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
 
-  const protectedPrefixes = ["/dashboard", "/katalog", "/account"];
+  const protectedPrefixes = ["/dashboard", "/account"];
   const isProtected = protectedPrefixes.some((prefix) => path.startsWith(prefix));
 
   if (isProtected && !user) {

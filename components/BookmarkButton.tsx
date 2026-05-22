@@ -55,6 +55,10 @@ export default function BookmarkButton({
       if (!res.ok) {
         const data = await res.json();
         setBookmarked(prev);
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
         if (data.limitReached) {
           setError("Batas bookmark tercapai. Upgrade untuk unlimited.");
         } else {
