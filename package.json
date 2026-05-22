@@ -17,7 +17,11 @@
     "prisma:studio": "prisma studio",
     "prisma:format": "prisma format",
     "prisma:pull": "prisma db pull",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "db:local:push": "DATABASE_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft DIRECT_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft prisma db push",
+    "db:local:seed": "DATABASE_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft DIRECT_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft tsx prisma/seed.ts",
+    "db:local:studio": "DATABASE_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft DIRECT_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft prisma studio",
+    "db:local:reset": "DATABASE_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft DIRECT_URL=postgresql://promptcraft:promptcraft@localhost:5432/promptcraft prisma db push --force-reset && npm run db:local:seed"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
