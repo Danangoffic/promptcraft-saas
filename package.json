@@ -34,7 +34,7 @@
     "@supabase/supabase-js": "latest",
     "bcryptjs": "^3.0.3",
     "ckeditor5": "^48.1.1",
-    "dotenv": "16.4.7",
+    "dotenv": "17.4.2",
     "flowbite-react": "^0.12.17",
     "jose": "^6.2.3",
     "midtrans-client": "latest",
